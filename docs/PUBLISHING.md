@@ -413,7 +413,7 @@ Two directories in `sccm/sccm/` are untracked and *not* gitignored. They need op
   need nothing.)
 
 **One ticket must be scrubbed first.** Step 8 copies all 109 tickets into a public repo, and
-`.tickets/ope-1f49.md` records the lab connection for its integration tests as a literal
+`.tickets/task-migrate-sccm-onto-openhound-collector-common-shared-library-ope-1f49.md` records the lab connection for its integration tests as a literal
 `USER=… PASSWORD=… NTHASH=… KDC=…` tuple. Replace the values with the environment-variable names the
 `dev/` scripts already read. All 109 were scanned; this is the only one.
 

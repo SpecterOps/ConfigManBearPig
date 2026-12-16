@@ -16,10 +16,54 @@ tags: [sccm, adminservice, rbac, permissions]
 
 [The completion plan](../docs/superpowers/plans/2026-11-09-sccm-extension-completion.md)
 includes custom-role permission analysis again, superseding the earlier deferral.
-Keep the built-in role shortcuts and role-specific relationships. New permission
-relationships must remain separate and include supporting permissions and scopes.
-Exact routes, names, and schema still need review. Historical placeholder edge
-names below are not approved implementation instructions.
+Use explicit execution and delegation relationships for attack paths. Preserve
+built-in role names, paired assignments and remediation as supporting evidence
+rather than retaining the seven role-named attack shortcuts. SCCM_AllPermissions
+keeps its separate meaning of administration already held.
+Use its site-level summary for verified unrestricted administration, omitting
+individual methods supported only by that broad grant while retaining their
+checked evidence. Preserve separately granted restricted routes that would
+survive removal of the broad grant. A role name alone does not qualify.
+Keep the short application action names for both SYSTEM and user execution;
+state initial rights prominently in each route's explanation and preserve the
+conditions for each identity separately. Application Modify can change the
+identity setting in the saved lab tests; recheck execution after that change.
+The [permission-edge design](../docs/proposals/2026-11-20-sccm-permission-edges.md)
+records the agreed execution names and traversal behavior, role modification,
+delegation, group combinations, and verified Windows-principal entry into
+SCCM_AdminScope for administrator-derived permission paths. Preserve the built-in role remediation
+meaning while deriving capabilities through one complete calculation. The latest
+instruction treats relationships and collections as a fresh design, without
+maintaining a separate set of old permission rules. The design records
+the reasons, considered alternatives, affected queries and remaining evidence
+requirements. Final route conditions, properties and schema still need review.
+Role-definition modification is a non-traversable inspection relationship;
+derive usable access through role changes separately and identify that prerequisite
+on each affected execution or delegation route.
+The selected design uses AdminScope-only permission output: a verified Windows
+principal enters SCCM_AdminScope through SCCM_HasEffectiveAccess; calculated
+actions then reach supported targets. SCCM_AdminUser records remain evidence,
+not a mandatory entry hop. No direct-output mode or duplicate principal-target
+permission edges. Validate expected capabilities independently and measure
+edge count, elapsed time and memory over fixed inputs. Calculate complete
+same-actor combinations even without Deny rules; assignment nodes alone cannot
+enforce them. Recent client-derived activity can support conditional user
+execution when the other route requirements pass; the agreed activity-age limit
+is seven days relative to the collection snapshot, retaining the client and both
+activity and observation times. User-context execution targeting users ends at
+the verified AD User. For device-collection deployment set to execute as the
+logged-in user, retain a traversable path to SCCM_ClientDevice and explain
+the assumed possible local escalation. Use SameHostAs where an AD match exists;
+an absent match does not suppress the supported SCCM client execution edge.
+SYSTEM client execution ends
+at SCCM_ClientDevice and uses SameHostAs for AD correlation where established.
+Keep qualifying conditional user paths when --disable-possible-edges is selected.
+Action-specific edges from AdminScope can expose a required role edit; exact
+combined-action names, sharing details and final schema remain for review. The linked design records examples,
+limits and the required comparisons.
+Read the required [edge documentation standard](../.agents/standards/edge-documentation.md)
+for the explanation, rejected alternatives, Composition and evidence format.
+Historical placeholder edge names below are not approved implementation instructions.
 
 Port granular SCCM RBAC permission collection from ConfigManBearPig.ps1 to the Python/OpenHound implementation. The PS1 script collects which AD principals have which SCCM security roles on which collections, mapping to SMS_Admin, SMS_Role, SMS_SecuredCategory, and SMS_Collection. The OpenHound model includes SCCM_AdminUser, SCCM_SecurityRole, SCCM_Collection node kinds but no RBAC edge collection.
 

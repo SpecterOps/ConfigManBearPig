@@ -44,7 +44,7 @@ membership tables, assignment query links, and client control links. All five
 SCCM node kinds now have custom sections alongside built-in Object Information.
 Keeping an unused NAA relationship would register a feature the collector does
 not produce. Its separate client-cache collection feature remains tracked in
-[ope-e10b](../.tickets/ope-e10b.md); the implemented site-to-account
+[ope-e10b](../.tickets/task-emit-sccm-hasnetworkaccessaccount-from-local-collection-naa-from-ope-e10b.md); the implemented site-to-account
 `SCCM_HasStoredAccount` relationship remains registered.
 
 The display-text and entity-panel edits change no collection, preprocessing,

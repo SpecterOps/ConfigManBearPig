@@ -1,44 +1,20 @@
-"""Regenerate `.tickets/_TICKETS-BY-STATUS.md` from the ticket files.
+"""Generate the local work-items page from the item files.
 
-The index is generated, not authored: the ticket `.md` files are the source of truth
-and the index must be rebuilt after any status change rather than hand-edited. `gtk`
-itself has no subcommand that does this, which is why the file drifted -- every agent
-that changed a status either rewrote the table by hand or forgot.
-
-    uv run python dev/regen_ticket_index.py            # rewrite the index
-    uv run python dev/regen_ticket_index.py --check    # exit 1 if it is out of date
-
-`--check` writes nothing, so it is safe in CI and in a test: it turns "somebody
-forgot to regenerate" into a failure instead of a diff nobody notices.
+Run with --check to report whether the generated page is current.
 """
 from __future__ import annotations
 
 import argparse
+import json
 import pathlib
 import re
 import sys
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEFAULT_TICKETS = REPO_ROOT / ".tickets"
-INDEX_NAME = "_TICKETS-BY-STATUS.md"
+INDEX_NAME = "_WORK-ITEMS.html"
+TEMPLATE_PATH = REPO_ROOT / "dev" / "work_items_template.html"
 EMDASH = "—"
-
-# Titles are capped so one runaway ticket cannot make the table unreadable. 150
-# including the ellipsis matches what the previous generator produced, so
-# regenerating does not churn every long row.
-TITLE_MAX = 150
-
-# Display order and heading text for each status bucket.
-BUCKETS = (("in_progress", "In progress"), ("open", "Open"), ("closed", "Closed"))
-
-HEADER = """# Tickets by status
-
-Generated from the ticket files in this directory, which are the source of truth.
-Regenerate after any status change rather than editing by hand.
-`.gitattributes` marks this file `merge=ours`, which needs a one-time
-`git config merge.ours.driver true` per clone.
-"""
-
 
 def parse_ticket(path: pathlib.Path) -> dict | None:
     """Read one ticket's frontmatter plus its first '# ' heading as the title.
@@ -57,15 +33,17 @@ def parse_ticket(path: pathlib.Path) -> dict | None:
             continue
         key, _, value = line.partition(":")
         key, value = key.strip(), value.strip()
-        if key == "tags":
-            rec["tags"] = [t.strip() for t in value.strip("[]").split(",") if t.strip()]
-        elif key in ("id", "status", "type"):
+        if key in ("tags", "deps", "links"):
+            rec[key] = [t.strip() for t in value.strip("[]").split(",") if t.strip()]
+        elif key in ("id", "status", "type", "created", "updated"):
             rec[key] = value
         elif key == "priority":
             # A non-numeric priority sorts last rather than crashing the rebuild.
             rec[key] = int(value) if value.isdigit() else 9
     heading = re.search(r"^# (.+)$", body, re.MULTILINE)
     rec["title"] = heading.group(1).strip() if heading else rec.get("id", path.stem)
+    # The title is already a table column; the remaining text is the detail view.
+    rec["details"] = (body[heading.end():] if heading else body).strip()
     rec.setdefault("priority", 9)
     rec.setdefault("type", "task")
     rec.setdefault("status", "open")
@@ -87,42 +65,17 @@ def load_tickets(tickets_dir: pathlib.Path) -> list[dict]:
     return out
 
 
-def _table(rows: list[dict]) -> list[str]:
-    out = ["", "| Ticket | P | Type | Title | Tags |", "|---|---|---|---|---|"]
-    for r in rows:
-        tags = ", ".join(r["tags"]) if r["tags"] else EMDASH
-        title = r["title"].replace("|", "\\|")
-        if len(title) > TITLE_MAX:
-            title = title[:TITLE_MAX - 3] + "..."
-        out.append(f"| [`{r['id']}`]({r['file']}) | {r['priority']} | {r['type']} "
-                   f"| {title} | {tags} |")
-    return out
-
-
 def render_index(tickets: list[dict]) -> str:
     """Build the whole index document from the parsed tickets."""
-    buckets: dict[str, list[dict]] = {name: [] for name, _ in BUCKETS}
-    for rec in tickets:
-        buckets.setdefault(rec["status"], []).append(rec)
-    # Priority first, then id, so the order is stable across rebuilds.
-    for rows in buckets.values():
-        rows.sort(key=lambda r: (r["priority"], r["id"].lower()))
-
-    counts = {name: len(buckets[name]) for name, _ in BUCKETS}
-    lines = [HEADER,
-             f"**{len(tickets)} tickets** {EMDASH} {counts['in_progress']} in progress "
-             f"· {counts['open']} open · {counts['closed']} closed"]
-    for name, heading in BUCKETS:
-        rows = buckets[name]
-        lines.append(f"\n## {heading} ({len(rows)})")
-        lines.extend(_table(rows))
-    return "\n".join(lines) + "\n"
+    # Prevent item text from closing the embedded JSON element in the browser.
+    data = json.dumps(tickets, ensure_ascii=True).replace("<", "\\u003c")
+    return TEMPLATE_PATH.read_text(encoding="utf-8-sig").replace("__ITEMS__", data)
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         prog="regen_ticket_index",
-        description="Regenerate .tickets/_TICKETS-BY-STATUS.md from the ticket files.")
+        description="Regenerate the local work-items page from item files.")
     p.add_argument("tickets_dir", nargs="?", type=pathlib.Path, default=DEFAULT_TICKETS,
                    help="Directory of ticket .md files (default: the repo's .tickets/).")
     p.add_argument("--check", action="store_true",

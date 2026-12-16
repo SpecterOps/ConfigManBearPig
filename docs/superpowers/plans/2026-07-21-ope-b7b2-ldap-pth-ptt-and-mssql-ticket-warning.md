@@ -33,7 +33,7 @@
 | `sccm/sccm/src/openhound_sccm/main.py` | Modify (`954-955`) | Help text: add LDAP (both flags), MSSQL EPA (`--nt-hash`), and the `--ticket`-not-used-for-MSSQL note. |
 | `sccm/sccm/ARCHITECTURE.md` | Modify (§6 table + changelog) | LDAP row now lists PtH/PtT; MSSQL EPA row notes the ticket limitation; changelog entry. |
 | `sccm/sccm/README.md` | Modify | Auth coverage / CLI table reflects LDAP PtH/PtT and the MSSQL ticket limitation. |
-| `.tickets/ope-b7b2.md`, `.tickets/ope-272e.md`, `TICKETS-BY-STATUS.md` | Modify | Close both tickets; update the status index. |
+| `.tickets/task-wire-nt-hash-ticket-into-ldap-smb-remoteregistry-mssql-auth-paths-ope-b7b2.md`, `.tickets/task-ldap-pass-the-hash-nt-hash-support-placeholder-ope-272e.md`, `TICKETS-BY-STATUS.md` | Modify | Close both tickets; update the status index. |
 
 ---
 
@@ -332,7 +332,7 @@ Expected: no errors.
 - Modify: `sccm/sccm/src/openhound_sccm/main.py:954-955`
 - Modify: `sccm/sccm/ARCHITECTURE.md` (§6 auth table + Changelog)
 - Modify: `sccm/sccm/README.md` (auth coverage)
-- Modify: `.tickets/ope-b7b2.md`, `.tickets/ope-272e.md`, `TICKETS-BY-STATUS.md`
+- Modify: `.tickets/task-wire-nt-hash-ticket-into-ldap-smb-remoteregistry-mssql-auth-paths-ope-b7b2.md`, `.tickets/task-ldap-pass-the-hash-nt-hash-support-placeholder-ope-272e.md`, `TICKETS-BY-STATUS.md`
 
 **Interfaces:** none (documentation + metadata only).
 
@@ -374,7 +374,7 @@ openhound collect sccm -d mayyhem.com --dc dc.mayyhem.com --ticket <base64-kirbi
 
 - [ ] **Step 6: Close the tickets**
 
-Set `.tickets/ope-b7b2.md` and `.tickets/ope-272e.md` `status:` to `done` (via `gtk` per CLAUDE.md — e.g. `gtk status ope-b7b2 done`), and add a short closing note to each body: ope-272e is subsumed by ope-b7b2's LDAP PtH/PtT; ope-b7b2 delivered LDAP PtH/PtT + the MSSQL ticket-only warning, MSSQL pass-the-ticket-for-EPA intentionally not implemented (owner decision — no follow-up ticket).
+Set `.tickets/task-wire-nt-hash-ticket-into-ldap-smb-remoteregistry-mssql-auth-paths-ope-b7b2.md` and `.tickets/task-ldap-pass-the-hash-nt-hash-support-placeholder-ope-272e.md` `status:` to `done` (via `gtk` per CLAUDE.md — e.g. `gtk status ope-b7b2 done`), and add a short closing note to each body: ope-272e is subsumed by ope-b7b2's LDAP PtH/PtT; ope-b7b2 delivered LDAP PtH/PtT + the MSSQL ticket-only warning, MSSQL pass-the-ticket-for-EPA intentionally not implemented (owner decision — no follow-up ticket).
 
 - [ ] **Step 7: Update the status index**
 

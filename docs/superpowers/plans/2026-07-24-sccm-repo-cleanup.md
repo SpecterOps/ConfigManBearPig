@@ -111,7 +111,7 @@ From the original grilling (2026-07-24) and two rounds of rescoping (2026-07-30)
   2026-07-30, already drifting within the hour: `README.md`, `ARCHITECTURE.md`,
   `src/openhound_sccm/collectors/registry.py`, `src/openhound_sccm/graph.py`,
   `src/openhound_sccm/models/container.py`, `tests/smc_container_test.py` modified;
-  `TICKETS-BY-STATUS.md`, `.tickets/con-3be4.md`, `.tickets/con-894a.md`, a `cypher_queries/*.json`, and
+  `TICKETS-BY-STATUS.md`, `.tickets/task-refresh-readme-md-and-architecture-md-against-current-code-con-3be4.md`, `.tickets/task-expose-the-system-management-container-s-dn-as-a-queryable-lowerc-con-894a.md`, a `cypher_queries/*.json`, and
   two untracked plans present. **Do not revert, stage, or clobber any of it**, and **re-run
   `git status --short` yourself** — this is a snapshot, not a contract. `tests/smc_container_test.py` is
   already `*_test.py`, so no rename here touches a modified test file.

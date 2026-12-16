@@ -13,6 +13,7 @@ Use this skill for any OpenHound collector task.
 2. Based on the requested task, select the matching reference from the routing table. These contain specific rules and examples for different types of collector work.
 3. For broad collector work, or when creating a new collector, read `.agents/standards/workflow.md`.
 4. Important: Before finishing collector and graph behavior changes read `references/validate-extension.md`.
+5. When proposing, adding, changing, reviewing or explaining graph relationships, including documentation-only work, read and follow the [edge documentation standard](../../standards/edge-documentation.md).
 
 ### Route By Task
 
@@ -25,6 +26,7 @@ Use this skill for any OpenHound collector task.
 | Add or modify models, node assets, edge assets, kind constants, or exports | `references/add-asset.md` |
 | Add DuckDB transforms, lookup methods, lookup registration, or `self._lookup` usage | `references/preproc-lookup.md` |
 | Validate collector changes before finishing | `references/validate-extension.md` |
+| Document or review why graph relationships exist, including alternatives and Composition | [Edge documentation standard](../../standards/edge-documentation.md) |
 
 ### Routing Rules
 

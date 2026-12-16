@@ -1,7 +1,7 @@
 # SCCM extension completion plan
 
 Agreed scope and review evidence, 2026-11-09. Tracking ticket:
-[SCCM extension completion](../../../.tickets/con-6f42.md).
+[SCCM extension completion](../../../.tickets/task-complete-the-agreed-sccm-extension-scope-con-6f42.md).
 
 This is the current completion plan. Where older ticket designs disagree with
 the decisions below, this plan takes precedence for this effort. Inclusion means
@@ -20,8 +20,9 @@ describe the behavior users actually receive.
 
 The finished work includes custom-role permission analysis, client-push
 configuration analysis, independent full/issues log-file switches, and SCCM
-findings maintained in the separate `bhe-extensions` repository. Keep the current
-built-in role shortcuts and their role-specific relationships. No broad rewrite,
+findings maintained in the separate `bhe-extensions` repository. Preserve built-in
+role names and remediation through supporting assignments; use explicit execution
+and delegation actions instead of the seven role-named attack shortcuts. No broad rewrite,
 secret recovery, or OpenHound core change is included.
 
 ## First: correct the confirmed defects
@@ -39,7 +40,7 @@ Locations below identify functions rather than line numbers that will move.
 | **A SQL protection probe timeout can look like protection is Off.** Common library `clients/mssql.py:_classify_binding` treats a failed bogus-binding probe without an untrusted-domain marker as `Off`. A fake timeout outcome reproduced this. | Apply the shared-library proposal below. Failed probes must not establish `Off` or `Allowed`. Preserve independently collected SQL facts and mark the measurement incomplete. Test both probe positions and known conclusive authentication outcomes. |
 | **An incomplete AdminService read can suppress WMI fallback.** `collectors/privileged.py:_collect` catches individual read failures and still marks the phase complete. A fake required-read exception produced no rows, marked AdminService complete, and made the WMI decision skip. | Track individual read outcomes; empty successful results differ from failure. Recover missing data through the existing fallback where possible, retain successful rows, and report any remaining missing work. A successfully recovered read must not leave the run falsely incomplete. |
 | **Unexpected preprocessing/conversion failures can leave a successful status.** `transforms.py:_safe` delegates to common `safe_execute`, which logs genuine SQL errors and returns. A misspelled-column statement returned normally. `lookup.py:table_rows` also returns no rows on failure; a missing required prepared table reproduced this. | Opt into propagation of genuine SQL errors. Distinguish optional raw tables that were never collected from required prepared tables that should exist. Save usable output where possible, identify failed work, and return nonzero for an unexpectedly incomplete requested result. Cover standalone stages and `--run-all`. |
-| **Multiple SQL instances can be reduced to the first instance.** `collectors/mssql.py` chooses the first matching SPN and defaults to port 1433; a two-port fixture checked only the first. Registry settings/service-state helpers also take the first answer, and the AD SPN-holder lookup chooses one account. | Collect independent instance/port/account/protection facts for SCCM site SQL topology. Test named instances, nondefault ports, multiple instances/accounts on one host, and conflicting or missing evidence. Do not apply one instance's settings to another. See [SQL instance testing](../../../.tickets/ope-1172.md). |
+| **Multiple SQL instances can be reduced to the first instance.** `collectors/mssql.py` chooses the first matching SPN and defaults to port 1433; a two-port fixture checked only the first. Registry settings/service-state helpers also take the first answer, and the AD SPN-holder lookup chooses one account. | Collect independent instance/port/account/protection facts for SCCM site SQL topology. Test named instances, nondefault ports, multiple instances/accounts on one host, and conflicting or missing evidence. Do not apply one instance's settings to another. See [SQL instance testing](../../../.tickets/task-test-different-port-named-instance-ope-1172.md). |
 
 The SMB requirement is supported by Microsoft's [successful NEGOTIATE response
 rules](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/3b29f3af-86f9-4962-8cf3-43471cb59363)
@@ -142,16 +143,82 @@ through SOCKS. This adds no graph kind or identifier rule.
 
 | Work | What to build | Success evidence |
 |---|---|---|
-| **Custom-role permissions** ([individual permissions](../../../.tickets/Ope-rhzx.md), related [administrator assignment](../../../.tickets/ope-a214.md)) | Read actual operations and retain each role's collection/security-scope assignment. Establish device code execution and authority to grant unrestricted SCCM administration only from sufficient permission combinations. Keep built-in shortcuts and their remediation meaning. Use separate permission-based relationships with supporting roles, operations, and scope evidence. Calculate combinations in preprocessing and emit the agreed relationships during conversion. | Positive/negative cases, modified custom roles, split assignments, restricted collections, and unavailable evidence. Run Script permission for already-approved scripts alone does not prove arbitrary new code execution. Review exact permission combinations, relationship names/endpoints, evidence, and schema before implementation. |
-| **Client-push settings** ([client push](../../../.tickets/Ope-0t3h.md)) | Read actual relevant configuration and configured account identities; derive only paths whose prerequisites are established. This is configuration analysis, without password recovery, triggering installation, or coercing authentication. | Positive/negative configurations and unavailable settings. At least Read-Only Analyst privileges or local administrator access to a site server is needed to check the setting in this scope. Leave a path out until settings are checked; record unassessed rather than disabled. Verify actual API/registry fields and graph design before implementation; old ticket field names and placeholder edges are not an approved contract. |
+| **Custom-role permissions** ([individual permissions](../../../.tickets/feature-individual-permissions-port-from-powershell-Ope-rhzx.md), related [administrator assignment](../../../.tickets/task-sccm-edge-composition-property-admin-user-assignallpermissions-ga-ope-a214.md)) | Read actual operations and retain each role's collection/security-scope assignment. Establish device code execution and authority to grant unrestricted SCCM administration only from sufficient permission combinations. Use explicit actions instead of the seven role-named attack shortcuts, retaining role names and remediation through supporting assignments. Calculate combinations in preprocessing and emit the agreed relationships during conversion. | Positive/negative cases, modified custom roles, split assignments, restricted collections, and unavailable evidence. Run Script permission for already-approved scripts alone does not prove arbitrary new code execution. Review exact permission combinations, relationship names/endpoints, evidence, and schema before implementation. |
+| **Client-push settings** ([client push](../../../.tickets/feature-client-push-installation-issues-cred-1-elevate-1-Ope-0t3h.md)) | Read actual relevant configuration and configured account identities; derive only paths whose prerequisites are established. This is configuration analysis, without password recovery, triggering installation, or coercing authentication. | Positive/negative configurations and unavailable settings. At least Read-Only Analyst privileges or local administrator access to a site server is needed to check the setting in this scope. Leave a path out until settings are checked; record unassessed rather than disabled. Verify actual API/registry fields and graph design before implementation; old ticket field names and placeholder edges are not an approved contract. |
 | **SCCM findings in `bhe-extensions`** | Review the drafts in `edges/`; put final SCCM-owned definitions in a separate checkout of `SpecterOps/bhe-extensions`, following that repository's format. Include findings for approved new relationships when ready. SQL/AD relationships may supply evidence but SQL/AD-owned findings are out of scope. | Import definitions into the lab BloodHound and show actual positive and negative finding generation. A successful selector query or membership alone is insufficient. Confirm repository access/layout and lab test setup first. The ignored local drafts are references, not registered findings; do not blindly publish or delete them. |
-| **Log-file convenience** ([independent logs](../../../.tickets/ope-00df.md)) | Independent switches to disable full and issues files, with both enabled by default. Suggested CLI names are `--no-full-log` and `--no-issues-log`, matching today's file names. Existing `--silent` remains a console choice. | All four file-choice combinations, composed with console silence. Disabled outputs leave no file/spool; visible counts and final status remain correct. Update help and README. Shared implementation requires proposal approval. |
-| **Truthful supported options** ([unused safety flag](../../../.tickets/Ope-emhc.md), [DHCP](../../../.tickets/Ope-o6bh.md)) | Remove inactive `--enable-bad-opsec` and `--show-cleartext-passwords` options and their unused settings. Remove DHCP from supported method choices and reject it before collection. Remove stale advertising of deferred functionality. | Help, environment/config handling, invalid-method errors, and ordinary commands agree with the code. No compatibility shim or replacement secret-recovery feature is required. |
+| **Log-file convenience** ([independent logs](../../../.tickets/task-add-no-diagnostics-log-no-collect-log-to-suppress-on-disk-logs-in-ope-00df.md)) | Independent switches to disable full and issues files, with both enabled by default. Suggested CLI names are `--no-full-log` and `--no-issues-log`, matching today's file names. Existing `--silent` remains a console choice. | All four file-choice combinations, composed with console silence. Disabled outputs leave no file/spool; visible counts and final status remain correct. Update help and README. Shared implementation requires proposal approval. |
+| **Truthful supported options** ([unused safety flag](../../../.tickets/feature-implement-enable-bad-opsec-gating-Ope-emhc.md), [DHCP](../../../.tickets/feature-dhcp-collection-and-pxe-credential-theft-chain-cred-1-Ope-o6bh.md)) | Remove inactive `--enable-bad-opsec` and `--show-cleartext-passwords` options and their unused settings. Remove DHCP from supported method choices and reject it before collection. Remove stale advertising of deferred functionality. | Help, environment/config handling, invalid-method errors, and ordinary commands agree with the code. No compatibility shim or replacement secret-recovery feature is required. |
 
-Keep stable IDs, hierarchy ownership, existing collection boundaries, and current
-built-in role relationships unless an individually reviewed change requires
-otherwise. Hand-maintained package and extension schema copies must agree with
-the emitted kinds. No new relationship name or schema is approved by this plan.
+The [permission-edge design and documentation](../../proposals/2026-11-20-sccm-permission-edges.md)
+records the agreed execution names, traversal assumptions, role modification and
+delegation semantics, group combinations, and verified Windows-principal entry
+into SCCM_AdminScope. Built-in and custom grants use the same explicit actions
+from calculated AdminScope results. The seven role-named attack shortcuts are
+replaced, while SCCM_AllPermissions retains its distinct already-held meaning.
+Use SCCM_AllPermissions to summarize verified unrestricted administration at
+the affected sites. Omit individual methods supported only by that broad grant,
+retain their checked evidence, and keep independently granted restricted routes
+that would survive its removal. Restricted Full Administrator assignments do not
+qualify merely because of the role name. Validate summarized reachability and
+update dependent findings and searches to understand it.
+Use the same short application action names for SYSTEM and user execution,
+stating initial rights prominently in each route's explanation. Preserve each
+identity's conditions separately and assess settings the actor can change,
+rechecking execution after the change instead of assuming the current setting
+limits achievable rights.
+The selected Deploy/HijackDeployed names cover applications, baselines, classic
+packages and task sequences. Run Scripts uses the selected SCCM_RunScript and
+separate non-traversable SCCM_RunScriptWithApproval names; the latter's exact
+eligibility remains under clarification. The status-filter name is pending. The
+design's
+[execution coverage review](../../proposals/2026-12-08-permission-edge-review.md#coverage-of-deployment-and-other-execution-methods)
+also identifies unassessed console-extension, third-party-update and other
+surfaces; those follow-up candidates are not newly approved collector features.
+The owner requested that follow-up work be captured in
+[Assess remaining SCCM execution surfaces](../../../.tickets/research-assess-remaining-sccm-execution-surfaces-con-8d07.md).
+The active review now has separate definitions for the selected
+[SCCM_RunScript](../../edges/SCCM_RunScript.md) and
+[SCCM_RunScriptWithApproval](../../edges/SCCM_RunScriptWithApproval.md), plus the
+proposed [SCCM_RunStatusFilter](../../edges/SCCM_RunStatusFilter.md).
+Remaining eligibility, source-read, evidence and schema checks still need review.
+The principal enters through SCCM_HasEffectiveAccess,
+not through a required SCCM_AdminUser hop. Retain built-in remediation meaning through the same
+complete permission calculation used for custom roles. The latest instruction
+treats RBAC relationships and collections as a fresh design; old access rules
+are not a separate behavior to maintain. Keep the
+SCCM records and mappings as evidence; replace the old access-edge origins
+rather than retaining duplicate copies. The design explains each decision,
+considered alternatives, affected queries/findings/panels, and required evidence.
+`SCCM_ModifySecurityRole` remains informational and non-traversable; calculate
+usable execution/delegation gained through role changes as calculated access paths,
+with the required change and its supporting assignments explained on that route.
+The selected design requires one AdminScope-only permission output, with no
+Direct/RSoP CLI mode or duplicate principal-to-target permission copies. Use
+one complete calculation, validate emitted paths against an independent
+expected-capability list and measure total graph size, elapsed time and memory
+on fixed inputs. Assignment nodes alone cannot enforce combinations; derive
+complete authority for one actor before sharing it. Recent client-derived user activity may
+support conditional user execution when other route requirements pass, using
+activity within seven days of the collection snapshot. Keep the activity and
+observation times visible; this does not establish another sign-in. User-context
+execution targeting a user collection or individual user ends at the verified
+AD User. Device-collection deployment set to execute as the logged-in user ends
+at SCCM_ClientDevice, using SameHostAs where an AD match exists. Keep the assumed
+possible local escalation and explain initial user rights. SYSTEM client execution
+ends at SCCM_ClientDevice, using SameHostAs where AD correlation exists. Keep
+qualifying conditional user paths with --disable-possible-edges. Role-edit
+prerequisites may be named in a combined-action edge from AdminScope; exact
+combined-action names need review. Other execution prerequisites still apply. New calculations,
+sharing details, final properties and schema changes still need their review.
+Follow the required [edge documentation standard](../../../.agents/standards/edge-documentation.md).
+
+Keep stable native node IDs, hierarchy ownership and actual assignment boundaries.
+Specify relationship names, permitted destinations and calculated node IDs in
+the fresh graph design rather than treating old schema behavior as a constraint.
+Hand-maintained package and extension schema
+copies must agree with emitted kinds. Agreed new edge names are recorded in the
+linked design; final properties, route checks and schema still require review
+before implementation.
 
 ## Deferred work
 
@@ -159,17 +226,17 @@ Deferred means outside this completion effort, not completed or abandoned.
 
 | Work | Existing tracking and decision |
 |---|---|
-| Additional System Management container rights/site takeover | [Container permissions](../../../.tickets/Ope-liu7.md). Defer new GenericWrite, WriteDACL, WriteOwner, CreateChild, and inheritance paths. |
-| Client-serving management/distribution-point relationships and new Tier Zero rules | [Client-serving relationships](../../../.tickets/con-96e3.md). Defer expansion; current rule correctness remains in scope. |
-| Credential/secret recovery and registration/decrypted policy or PXE media | [Secret work](../../../.tickets/Ope-t7kv.md), [local recovery](../../../.tickets/Ope-padv.md), [policy work](../../../.tickets/Ope-gqwo.md), [network access account relationship](../../../.tickets/ope-e10b.md). No passwords are recovered in this effort. |
-| DHCP/PXE discovery | [DHCP](../../../.tickets/Ope-o6bh.md). Remove its unsupported advertised choice. |
-| New remote client-side WMI | [Remote client WMI](../../../.tickets/Ope-ew5k.md). Existing SMS Provider fallback and local reads remain supported. |
-| Management-point relay | [Corrected MP relay ticket](../../../.tickets/Ope-zaja.md). Garrett Foster's management-point identity relayed to site SQL, as described in the mssqlkaren blog technique; separate from the existing AdminService relay relationship. |
-| New NTLM reflection relationship | [Reflection](../../../.tickets/ope-961c.md). |
-| Parent CAS to child primary takeover | [Hierarchy takeover](../../../.tickets/con-d857.md). |
-| Low-privilege secondary-site identification research | [Secondary-site research](../../../.tickets/con-0394.md). |
-| Emit default collections solely from a known site | [Default collections](../../../.tickets/con-d061.md). |
-| Reducing directory queries / `--skip-ad-enum` | [Directory-query options](../../../.tickets/Ope-pofz.md). Defer the whole work item. |
+| Additional System Management container rights/site takeover | [Container permissions](../../../.tickets/feature-system-management-container-abuse-Ope-liu7.md). Defer new GenericWrite, WriteDACL, WriteOwner, CreateChild, and inheritance paths. |
+| Client-serving management/distribution-point relationships and new Tier Zero rules | [Client-serving relationships](../../../.tickets/feature-connect-reported-management-points-to-clients-and-classify-direct-con-96e3.md). Defer expansion; current rule correctness remains in scope. |
+| Credential/secret recovery and registration/decrypted policy or PXE media | [Secret work](../../../.tickets/feature-cred-2-machine-account-registration-and-policy-decryption-http-Ope-t7kv.md), [local recovery](../../../.tickets/feature-cred-4-local-cim-repository-scraping-bad-opsec-Ope-padv.md), [policy work](../../../.tickets/feature-cred-6-pxe-media-download-and-policy-decryption-smb-tftp-Ope-gqwo.md), [network access account relationship](../../../.tickets/task-emit-sccm-hasnetworkaccessaccount-from-local-collection-naa-from-ope-e10b.md). No passwords are recovered in this effort. |
+| DHCP/PXE discovery | [DHCP](../../../.tickets/feature-dhcp-collection-and-pxe-credential-theft-chain-cred-1-Ope-o6bh.md). Remove its unsupported advertised choice. |
+| New remote client-side WMI | [Remote client WMI](../../../.tickets/feature-wmi-collection-Ope-ew5k.md). Existing SMS Provider fallback and local reads remain supported. |
+| Management-point relay | [Corrected MP relay ticket](../../../.tickets/feature-relay-to-management-point-Ope-zaja.md). Garrett Foster's management-point identity relayed to site SQL, as described in the mssqlkaren blog technique; separate from the existing AdminService relay relationship. |
+| New NTLM reflection relationship | [Reflection](../../../.tickets/task-flesh-out-disableloopbackcheck-and-add-an-ntlm-reflection-relay-e-ope-961c.md). |
+| Parent CAS to child primary takeover | [Hierarchy takeover](../../../.tickets/task-add-takeover-from-parent-cas-to-child-primary-as-possible-assumed-con-d857.md). |
+| Low-privilege secondary-site identification research | [Secondary-site research](../../../.tickets/task-positively-identify-a-secondary-site-or-site-server-as-a-plain-do-con-0394.md). |
+| Emit default collections solely from a known site | [Default collections](../../../.tickets/task-investigate-emitting-sccm-default-collections-as-soon-as-a-site-i-con-d061.md). |
+| Reducing directory queries / `--skip-ad-enum` | [Directory-query options](../../../.tickets/feature-add-skip-ad-enum-option-to-suppress-ad-derived-object-creation-Ope-pofz.md). Defer the whole work item. |
 | More domains | One domain is sufficient; exercise the full mayyhem.com hierarchy. |
 
 The standalone Findings/Remediations JSON-report ticket `Ope-exvi` was deleted at
@@ -200,6 +267,18 @@ There is no separate `findings.json` deliverable.
 6. Finish SCCM finding definitions in their own repository and run the combined
    acceptance checks below. Deliver an outside-repository commit guide with
    complete commands and exact expectations, executed as written before handoff.
+
+- [ ] **Before publishing: document every emitted edge kind.** Create or update
+  `docs/edges/<exact-relationship-kind>.md` for each final edge kind, following
+  the [edge documentation standard](../../../.agents/standards/edge-documentation.md).
+  Cover existing and new kinds, traversable and informational relationships,
+  including native AD/MSSQL kinds this collector emits. Reconcile emitted kinds,
+  declarations, schemas and document filenames; verify complete explanations,
+  diagrams, alternatives, Composition, remediation and evidence against the
+  implementation. Link the README's implemented edge reference to these files.
+  Publishing remains incomplete while any emitted kind lacks a complete,
+  reviewed document; placeholders do not count. SCCM finding definitions still
+  belong in the separate `bhe-extensions` repository.
 
 | Acceptance area | Required checks |
 |---|---|

@@ -5,10 +5,13 @@ user and device collections. It also uses the same permission to deploy an
 application configured to run as the user or as SYSTEM. Application Modify lets
 an administrator change that execution setting in either direction. These
 findings establish the available execution identities, subject to the conditions
-below. Relationship names must still distinguish the achievable identity and
-whether the principal can arrange execution or must await an existing schedule,
-as agreed during model planning. This research does not change the collector or
-its graph schema.
+below. The selected design now uses the same short application action names for
+SYSTEM and user execution, stating the initial rights prominently in each route's
+explanation. DeployApplication and HijackDeployedApplication distinguish
+actor-arranged execution from use of an existing scheduled future operation; the
+[current design](../proposals/2026-12-08-permission-edge-review.md#selected-application-names-and-scheduled-future-execution)
+records the exact checks. This supersedes the earlier identity-specific naming
+requirement, without changing these lab results, the collector or its schema.
 
 ## What was tested
 
@@ -380,10 +383,21 @@ record, or installed application alone is not a deterministic execution path.
 The same caution applies to user-targeted packages and configuration items:
 their distinct execution events and identity settings need separate validation.
 
-For a SYSTEM route the destination may be SCCM_ClientDevice and its Computer.
-For ordinary-user execution, record the exact user and computer; do not let that
-path inherit SYSTEM control through the existing traversable same-host edges.
-The final representation of ordinary-user destinations remains a model decision.
+For SYSTEM execution against a managed client, the selected destination is
+SCCM_ClientDevice; SameHostAs reaches an AD Computer where that match is verified.
+An absent AD match does not rule out representing an otherwise supported SCCM
+client execution route. Each workload still needs its own platform support checks.
+The [November 24 permission-edge design](../proposals/2026-11-20-sccm-permission-edges.md)
+records the owner's subsequent destination decision for user-context execution:
+user-targeted deployment ends at the verified AD User, retaining the supporting
+client and execution conditions. Recent client activity within seven days may
+support that conditional route when its other requirements pass. Device-collection
+deployment set to execute as the logged-in user instead ends at SCCM_ClientDevice,
+using SameHostAs where an AD match exists and assuming local privilege escalation
+is possible. An absent AD match does not suppress the supported client execution
+edge. Explain the initial
+user rights and escalation assumption; these experiments did not prove a local
+escalation. These are proposed graph meanings, not implemented collector behavior.
 Keep applications and deployments visible as explanatory objects, but do not
 join one principal's application-editing rights to another principal's deployment
 rights through a shared object. Derive the combined permission for each principal

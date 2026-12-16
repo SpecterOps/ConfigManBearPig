@@ -8,6 +8,8 @@ under `.agents/skills/`.
 
 - Read `.agents/standards/openhound.md` before making OpenHound collector changes.
 - Read `.agents/standards/workflow.md` before developing a new collector or making broad collector changes.
+- Read and follow the [edge documentation standard](.agents/standards/edge-documentation.md)
+  when proposing, adding, changing, reviewing or explaining graph relationships, including documentation-only work.
 - Read `ARCHITECTURE.md` before touching any cross-cutting collector subsystem (the per-host phased
   pipeline, recursive discovery / target allow-list, the Windows authentication stacks under `clients/`,
   the logging/diagnostics layer, the Windows-specific fixes, or the preproc/convert design). It explains
@@ -129,31 +131,40 @@ clarifying questions come before implementation rather than after mistakes.
 
 Carried over from the development fork when this repository became the collector's home.
 
-## Tickets
+## Work items
 
-Work is tracked with a CLI ticket system whose files live in `.tickets/`. Run `gtk help` for the
-commands. After changing any ticket's status, regenerate
-[`.tickets/_TICKETS-BY-STATUS.md`](.tickets/_TICKETS-BY-STATUS.md):
+Whenever the owner asks for something new or a change, review existing work
+items for the same request before creating another. Update the existing item
+when it covers the request; if it is unclear whether to update an item or create
+one, ask the owner. Create or update item files directly in `.tickets/`.
+Use a descriptive filename such as `feature-ldap-auth.md` for new items;
+when renaming an existing item, keep its original item number in the filename.
+Tell the owner which items were created or updated in the
+response, and continue the requested work without waiting for acknowledgement of
+the item changes. Default new items to priority 2 (Normal) unless the owner
+specifies another priority. Set `created` and `updated` to the current UTC date
+and time when creating an item; update `updated` whenever its contents change.
+Leave an unknown historical update time empty rather than guessing it.
+Include a clear title, problem or idea, desired outcome, and relevant findings or
+open questions. Capturing work does not itself approve implementation. Preserve
+existing item IDs and links. Update status when requested or when completed work
+clearly resolves the item.
 
-```bash
-uv run python dev/regen_ticket_index.py            # rewrite the index
-uv run python dev/regen_ticket_index.py --check    # exit 1 if it is stale; writes nothing
+Open `.tickets/_WORK-ITEMS.html` in a browser to search, sort and filter items.
+The owner authorizes agents to start a local web server for this page when one
+is not already running. Bind it to loopback, serve only `.tickets/`, reuse a
+working server where possible, and tell the owner its address and how to stop it.
+Whether VS Code's Integrated Browser can open it is still being investigated;
+the owner's VS Code does not show the documented opening option.
+The item files are the source of truth. After any item change, regenerate and
+check the page:
+
+```powershell
+uv run --no-sync python dev/regen_ticket_index.py
+uv run --no-sync python dev/regen_ticket_index.py --check
 ```
 
-That file is generated from the ticket files, so **never hand-edit it** — the next regeneration
-discards the edit. `gtk` has no subcommand that rebuilds it, which is why the file drifted before
-this script existed: every agent that changed a status either rewrote the table by hand or forgot.
-`tests/regen_ticket_index_test.py` runs `--check`, so a forgotten regeneration fails the suite
-rather than showing up as a mystery diff later. The index sits beside the tickets rather than at the
-repo root so its links are plain sibling filenames, and the leading underscore sorts it above them.
-
-`gtk` does **not** recurse into subdirectories of `.tickets/`. A ticket moved into a nested folder
-becomes invisible to `list`, `show`, `close`, `reopen`, `dep` and `link` — they all report
-`ticket not found` — so keep every ticket flat in `.tickets/`.
-
-`.gitattributes` marks it `merge=ours`. That attribute needs a one-time
-`git config merge.ours.driver true` in each clone, because `ours` is not one of git's built-in merge
-drivers and `.git/config` cannot be committed.
+Never edit the generated page by hand. Keep item files directly in `.tickets/`.
 
 ## Logging
 

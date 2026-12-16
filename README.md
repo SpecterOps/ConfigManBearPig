@@ -2302,7 +2302,7 @@ Links an SCCM site to any AD user or group stored as a reserved/NAA-style creden
 
 This is a potential credential-recovery path. It covers accounts returned by `SMS_SCI_Reserved` when they resolve to AD identities; it does not inspect arbitrary task-sequence secrets or collection-variable contents.
 
-> **Deferred:** `SCCM_HasNetworkAccessAccount` is the separate client-computer-to-cached-NAA relationship. Its Local collection path is not implemented and it is not registered in the shipped schema; see [ope-e10b](.tickets/ope-e10b.md). Making site-stored accounts traversable does not implement client secret recovery. See [the traversal change notes](docs/role-account-traversability.md) for validation and a command to regenerate an existing graph with the new flags.
+> **Deferred:** `SCCM_HasNetworkAccessAccount` is the separate client-computer-to-cached-NAA relationship. Its Local collection path is not implemented and it is not registered in the shipped schema; see [ope-e10b](.tickets/task-emit-sccm-hasnetworkaccessaccount-from-local-collection-naa-from-ope-e10b.md). Making site-stored accounts traversable does not implement client secret recovery. See [the traversal change notes](docs/role-account-traversability.md) for validation and a command to regenerate an existing graph with the new flags.
 
 ## SCCM_IsAssigned
 

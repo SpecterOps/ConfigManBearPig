@@ -188,7 +188,7 @@ do not propagate across that relationship.
   when reviewing an individual result. A selector does not add provenance fields
   to the objects it returns.
 - Custom-role permissions are not interpreted. The deferred work is tracked in
-  [Individual Permissions](../.tickets/Ope-rhzx.md).
+  [Individual Permissions](../.tickets/feature-individual-permissions-port-from-powershell-Ope-rhzx.md).
 - The collector currently flattens an administrator's role and collection lists.
   When different roles have different collections, this can overstate a powerful
   role's coverage. Preserving each role/collection/scope assignment together is
@@ -346,7 +346,7 @@ git diff --cached
 git commit -m "feat: protect SCCM hierarchy with optional administrator classification" -m "Use one policy for CAS/primary infrastructure and matching computers. Keep All Systems device-control administrators disabled by default and separate from mapped AD identities. Document upload limitations, a separate OpenHound proposal, and focused validation."
 ```
 
-The earlier custom-role deferral note in `.tickets/Ope-rhzx.md` is a separate
+The earlier custom-role deferral note in `.tickets/feature-individual-permissions-port-from-powershell-Ope-rhzx.md` is a separate
 documentation change. At the interactive staging prompts, select only the
 privilege-zone documentation and existing CI inclusion for its tests. The schema
 copies and other concurrent changes are separate work. No files were staged,

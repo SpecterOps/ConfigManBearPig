@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConfigManBearPig work items</title>
+<style>
+:root{font-family:Segoe UI,system-ui,sans-serif;color:#17233b;background:#f2f5fa}body{margin:0}main{max-width:1440px;margin:auto;padding:3rem 2rem}h1{font-size:2rem;margin:.4rem 0}p{color:#56657c}header{margin-bottom:2rem}.eyebrow{text-transform:uppercase;letter-spacing:.12em;color:#355f98;font-weight:700;font-size:.85rem}.panel{background:white;border:1px solid #dce4ef;border-radius:12px;box-shadow:0 8px 30px #203a5b0a;padding:1.5rem}.controls{display:flex;gap:1rem;flex-wrap:wrap;align-items:end;margin-bottom:1rem}label{display:grid;gap:.4rem;font-weight:600;font-size:.9rem}input,select{font:inherit;border:1px solid #b9c7d9;border-radius:6px;padding:.65rem;background:white;color:#17233b}input:focus,select:focus,button:focus{outline:3px solid #82b4f4;outline-offset:1px}.search{flex:1;min-width:220px}#count{margin-left:auto;font-size:.9rem}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:850px;text-align:left}th,td{padding:.8rem .65rem;border-bottom:1px solid #e7edf4;vertical-align:top}th{background:#f7f9fc}th button{font:inherit;font-size:.85rem;font-weight:700;color:#30425e;border:0;background:none;cursor:pointer;padding:0;text-align:left}th input{box-sizing:border-box;width:100%;min-width:75px;margin-top:.6rem;font-size:.85rem}a{color:#1656a1;font-weight:600}td:nth-child(5){min-width:300px}.dependency-tree,.dependency-tree ul{list-style:none;margin:0;padding-left:1rem}.dependency-tree li{position:relative;padding:.15rem 0 .35rem .9rem;border-left:1px solid #9aaec7}.dependency-tree li::before{content:"";position:absolute;left:0;top:.8rem;width:.7rem;border-top:1px solid #9aaec7}.dependency-tree li:last-child{border-left-color:transparent}.dependency-tree li:last-child::after{content:"";position:absolute;left:-1px;top:0;height:.8rem;border-left:1px solid #9aaec7} details{margin-top:.5rem} summary{cursor:pointer;color:#1656a1} pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:#30425e;background:#f7f9fc;padding:1rem;border-radius:6px}.tag{display:inline-block;background:#edf3fb;color:#385777;border-radius:4px;padding:.2rem .45rem;margin:0 .25rem .25rem 0;font-size:.8rem}.empty{text-align:center;color:#56657c;padding:2rem} @media(max-width:600px){main{padding:1.5rem 1rem}.panel{padding:1rem}}
+</style>
+</head>
+<body><main><header><div class="eyebrow">ConfigManBearPig</div><h1>Work items</h1><p>Browse and find work recorded for the SCCM collector.</p></header>
+<section class="panel" aria-label="Work items"><div class="controls"><label class="search">Search all columns<input id="search" type="search" placeholder="Search work items"></label><label>Status<select id="status"><option value="active">Open and in progress</option><option value="all">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="closed">Closed</option></select></label><span id="count" aria-live="polite"></span></div>
+<div class="table-wrap"><table><thead><tr id="headers"></tr><tr id="filters"></tr></thead><tbody id="rows"></tbody></table></div><p id="empty" class="empty" hidden>No items match these filters.</p></section></main>
+<script id="items-data" type="application/json">__ITEMS__</script>
+<script>
+const items = JSON.parse(document.getElementById('items-data').textContent);
+const columns = [{key:'id',label:'Item'}, {key:'status',label:'Status'}, {key:'priority',label:'Priority'}, {key:'type',label:'Type'}, {key:'title',label:'Title'}, {key:'deps',label:'Dependencies'}, {key:'tags',label:'Tags'}, {key:'created',label:'Creation datetime (UTC)'}, {key:'updated',label:'Last updated datetime (UTC)'}];
+const headers = document.getElementById('headers'), filters = document.getElementById('filters'), rows = document.getElementById('rows');
+const search = document.getElementById('search'), status = document.getElementById('status');
+let sortKey = 'priority', ascending = true;
+const columnFilters = {};
+const itemsById = new Map(items.map(item => [item.id.toLowerCase(), item]));
+
+// Keep track of the current branch so a dependency cycle cannot recurse forever.
+function dependencyText(item, visited = new Set()) {
+  const current = item.id.toLowerCase();
+  if (visited.has(current)) return '';
+  const branch = new Set(visited).add(current);
+  return (item.deps || []).map(id => {
+    const dependency = itemsById.get(id.toLowerCase());
+    if (!dependency) return id + ' (missing)';
+    return [dependency.id, dependency.title, dependencyText(dependency, branch)].join(' ');
+  }).join(' ');
+}
+function dependencyTree(item, visited = new Set()) {
+  const branch = new Set(visited).add(item.id.toLowerCase());
+  const list = document.createElement('ul');
+  list.className = 'dependency-tree';
+  for (const id of item.deps || []) {
+    const entry = document.createElement('li');
+    const dependency = itemsById.get(id.toLowerCase());
+    if (!dependency) {
+      entry.textContent = id + ' (item not found)';
+    } else {
+      const link = document.createElement('a');
+      link.href = dependency.file;
+      link.textContent = dependency.id + ': ' + dependency.title;
+      entry.append(link);
+      if (branch.has(dependency.id.toLowerCase())) {
+        entry.append(document.createTextNode(' (cycle)'));
+      } else if (dependency.deps?.length) {
+        entry.append(dependencyTree(dependency, branch));
+      }
+    }
+    list.append(entry);
+  }
+  return list;
+}
+function value(item, key) { return key === 'deps' ? dependencyText(item) : key === 'tags' ? item.tags.join(', ') : key === 'status' ? item.status.replaceAll('_', ' ') : String(item[key] ?? ''); }
+function updateHeaders() { for (const [index, column] of columns.entries()) { const button = headers.children[index].firstChild; button.textContent = column.label + (sortKey === column.key ? (ascending ? ' ↑' : ' ↓') : ''); headers.children[index].setAttribute('aria-sort', sortKey === column.key ? (ascending ? 'ascending' : 'descending') : 'none'); } }
+for (const column of columns) { const th = document.createElement('th'); th.scope = 'col'; const button = document.createElement('button'); button.type = 'button'; button.addEventListener('click', () => { if (sortKey === column.key) ascending = !ascending; else {sortKey = column.key; ascending = true;} render(); }); th.append(button); headers.append(th); const filterCell = document.createElement('th'); const input = document.createElement('input'); input.type = 'search'; input.placeholder = 'Filter'; input.setAttribute('aria-label', `Filter ${column.label}`); input.addEventListener('input', () => {columnFilters[column.key] = input.value.toLowerCase(); render();}); filterCell.append(input); filters.append(filterCell); }
+function render() { updateHeaders(); const query = search.value.trim().toLowerCase(); const visible = items.filter(item => { if (status.value === 'active' && !['open','in_progress'].includes(item.status)) return false; if (!['active','all'].includes(status.value) && item.status !== status.value) return false; if (query && !columns.some(c => value(item,c.key).toLowerCase().includes(query))) return false; return columns.every(c => value(item,c.key).toLowerCase().includes(columnFilters[c.key] || '')); }); visible.sort((a,b) => {const comparison = value(a,sortKey).localeCompare(value(b,sortKey), undefined, {numeric:true, sensitivity:'base'}); return (ascending ? comparison : -comparison) || a.id.localeCompare(b.id);}); rows.replaceChildren(); for (const item of visible) { const row = document.createElement('tr'); for (const column of columns) {const cell = document.createElement('td'); if (column.key === 'id') { const link = document.createElement('a'); link.href = item.file; link.textContent = item.id; cell.append(link); } else if (column.key === 'title') { const title = document.createElement('span'); title.textContent = item.title; const details = document.createElement('details'); const summary = document.createElement('summary'); summary.textContent = 'Show details'; const content = document.createElement('pre'); const references = [item.deps?.length ? 'Dependencies: ' + item.deps.join(', ') : '', item.links?.length ? 'Related items: ' + item.links.join(', ') : ''].filter(Boolean).join('\n'); content.textContent = [references, item.details || 'No additional details recorded.'].filter(Boolean).join('\n\n'); details.append(summary, content); details.addEventListener('toggle', () => { summary.textContent = details.open ? 'Hide details' : 'Show details'; }); cell.append(title, details); } else if (column.key === 'deps') { if (item.deps?.length) { const root = document.createElement('a'); root.href = item.file; root.textContent = item.id + ': ' + item.title; cell.append(root, dependencyTree(item)); } else cell.textContent = '—'; } else if (column.key === 'tags') {for (const tag of item.tags) {const badge = document.createElement('span'); badge.className = 'tag'; badge.textContent = tag; cell.append(badge);} if (!item.tags.length) cell.textContent = '—';} else cell.textContent = value(item,column.key); row.append(cell);} rows.append(row); } document.getElementById('count').textContent = `${visible.length} of ${items.length} items`; document.getElementById('empty').hidden = visible.length !== 0; }
+search.addEventListener('input', render); status.addEventListener('change', render); render();
+</script></body></html>

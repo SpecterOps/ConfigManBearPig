@@ -279,7 +279,7 @@ git diff -- src/openhound_sccm/collectors src/openhound_sccm/clients/wmi.py src/
 git add -- src/openhound_sccm/role_assignments.py tests/role_assignments_test.py tests/privileged_permissions_test.py tests/integration/role_assignment_access.ps1 docs/changes/2026-10-26-role-assignments.md
 
 # Select this change's hunks from tracked files, including its targeted test updates.
-git add -p -- src/openhound_sccm/collectors/privileged.py src/openhound_sccm/collectors/sms_rows.py src/openhound_sccm/clients/wmi.py src/openhound_sccm/transforms.py src/openhound_sccm/graph.py src/openhound_sccm/models/graph_edge.py src/openhound_sccm/edge_help.py src/openhound_sccm/schema_SCCM.json README.md ARCHITECTURE.md .github/workflows/ci.yml tests .tickets/Ope-rhzx.md
+git add -p -- src/openhound_sccm/collectors/privileged.py src/openhound_sccm/collectors/sms_rows.py src/openhound_sccm/clients/wmi.py src/openhound_sccm/transforms.py src/openhound_sccm/graph.py src/openhound_sccm/models/graph_edge.py src/openhound_sccm/edge_help.py src/openhound_sccm/schema_SCCM.json README.md ARCHITECTURE.md .github/workflows/ci.yml tests .tickets/feature-individual-permissions-port-from-powershell-Ope-rhzx.md
 
 # These extension files and the fixture were already untracked before this change.
 # Review their complete contents before staging them together with the earlier work.

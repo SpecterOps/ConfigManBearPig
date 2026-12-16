@@ -23,9 +23,9 @@ Changing only the schema was rejected because it would leave the Python output f
 
 ## Separate NAA work
 
-The open ticket [`ope-e10b`](../.tickets/ope-e10b.md) tracks `SCCM_HasNetworkAccessAccount` from Local collection: client `Computer` to the resolved NAA principal from cached credential policy. That relationship is separate from site-to-account `SCCM_HasStoredAccount`. It still has no Python producer and is not introduced here.
+The open ticket [`ope-e10b`](../.tickets/task-emit-sccm-hasnetworkaccessaccount-from-local-collection-naa-from-ope-e10b.md) tracks `SCCM_HasNetworkAccessAccount` from Local collection: client `Computer` to the resolved NAA principal from cached credential policy. That relationship is separate from site-to-account `SCCM_HasStoredAccount`. It still has no Python producer and is not introduced here.
 
-Related open tickets are [`Ope-padv`](../.tickets/Ope-padv.md), local repository recovery including historical NAA, task-sequence, and collection-variable secrets, and [`Ope-t7kv`](../.tickets/Ope-t7kv.md), client registration and HTTP policy decryption. Their status and contents were not changed. Some older acceptance criteria use placeholder edge names; those need review when the respective features are implemented.
+Related open tickets are [`Ope-padv`](../.tickets/feature-cred-4-local-cim-repository-scraping-bad-opsec-Ope-padv.md), local repository recovery including historical NAA, task-sequence, and collection-variable secrets, and [`Ope-t7kv`](../.tickets/feature-cred-2-machine-account-registration-and-policy-decryption-http-Ope-t7kv.md), client registration and HTTP policy decryption. Their status and contents were not changed. Some older acceptance criteria use placeholder edge names; those need review when the respective features are implemented.
 
 ## Validation
 
