@@ -283,6 +283,48 @@ def test_gate_failure_does_not_mark(monkeypatch):
     assert "AdminService" not in entry.completed_phases
 
 
+
+def _phase(name):
+    from openhound_sccm.per_host_phases import PER_HOST_PHASES
+    return next(ph for ph in PER_HOST_PHASES if ph.name == name)
+
+
+def _collect_on(transport, pages, monkeypatch):
+    if transport == "AdminService":
+        fake = _FakeHttp({"SMS_Identification": [{"ThisSiteCode": "PS1"}], **pages})
+        monkeypatch.setattr(p.HttpClient, "from_context", classmethod(lambda cls, ctx, target, **kw: fake))
+        collect = p.collect_adminservice
+    else:
+        fake = _FakeWmi({"SMS_ProviderLocation": [{"SiteCode": "PS1", "ProviderForLocalSite": True}], **pages})
+        monkeypatch.setattr(p.WmiClient, "from_context", classmethod(lambda cls, ctx, target: fake))
+        collect = p.collect_wmi
+    entry = TargetEntry(hostname="h", ad_object=None)
+    ctx = _Ctx()
+    ctx.target_hosts_by_hostname = {"h": entry}
+    rows = list(collect("h", ctx))
+    return rows, entry, ctx
+
+
+@pytest.mark.parametrize("transport", ["AdminService", "WMI"])
+def test_a_phase_that_collects_nothing_leaves_http_and_smb_to_run(transport, monkeypatch):
+    # e.g. a site server with no local SMS Provider: the gate passes, every query fails.
+    from openhound_sccm.per_host_phases import should_run_phase
+    rows, entry, ctx = _collect_on(transport, {}, monkeypatch)
+    assert rows == []
+    assert transport not in entry.completed_phases
+    assert should_run_phase("h", _phase("HTTP"), ctx) is True
+    assert should_run_phase("h", _phase("SMB"), ctx) is True
+
+
+@pytest.mark.parametrize("transport", ["AdminService", "WMI"])
+def test_a_phase_with_one_collected_row_still_skips_http_and_smb(transport, monkeypatch):
+    from openhound_sccm.per_host_phases import should_run_phase
+    rows, entry, ctx = _collect_on(transport, {"SMS_Site": [{"SiteCode": "PS1"}]}, monkeypatch)
+    assert [table for table, _ in rows] == [f"{transport.lower()}_sites"]
+    assert transport in entry.completed_phases
+    assert should_run_phase("h", _phase("HTTP"), ctx) is False
+    assert should_run_phase("h", _phase("SMB"), ctx) is False
+
 def test_one_failing_collection_does_not_abort_rest(monkeypatch):
     # Only SMS_Site resolves; the rest 404 (empty). Sites must still emit and the
     # orchestrator must complete without raising.
