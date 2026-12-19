@@ -377,19 +377,24 @@ def _wmi_identify(client) -> Optional[str]:
 # --- orchestrator + entry points ------------------------------------------
 
 def _collect(run: _Run, target: str) -> Iterator[tuple[str, dict]]:
-    """Run the ten collections in PS1 order, then mark the host complete.
+    """Run the ten collections in PS1 order, then mark the host complete if any returned a row.
 
     The completion marker is set *after* the loop (PS1-faithful): a catastrophic
     escape is caught by the entry point's outer ``except``, leaving the host
     unmarked so the WMI fallback can retry it.
     """
+    collected = False
     for collection in _COLLECTIONS:
         try:
-            yield from collection(run)
+            for row in collection(run):
+                collected = True
+                yield row
         except Exception as ex:  # noqa: BLE001 - one collection failing must not abort the rest
             logger.warning("%s %s failed on %s: %s", run.name, collection.__name__, target, ex)
     entry = run.ctx.target_hosts_by_hostname.get(target.lower())
-    if entry is not None:
+    if not collected:
+        logger.info("%s collected nothing on %s; leaving it to the fallback phases", run.name, target)
+    elif entry is not None:
         entry.completed_phases.add(run.name)
         logger.verbose("Marked %s complete on %s", run.name, target)
     else:
