@@ -305,9 +305,10 @@ class SourceContext:
             )
             return None
         safe = escape_filter_chars(name.rstrip("$"))
+        # A management point's AD object shares its host's dNSHostName but has no SID.
         ldap_filter = (
-            f"(|(cn={safe})(sAMAccountName={safe})(sAMAccountName={safe}$)"
-            f"(dNSHostName={safe})(dNSHostName={safe}.*)(userPrincipalName={safe})(objectSid={safe}))"
+            f"(&(objectSid=*)(|(cn={safe})(sAMAccountName={safe})(sAMAccountName={safe}$)"
+            f"(dNSHostName={safe})(dNSHostName={safe}.*)(userPrincipalName={safe})(objectSid={safe})))"
         )
         attrs = [
             "sAMAccountName", "objectSid", "dNSHostName", "cn",
