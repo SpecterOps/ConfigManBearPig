@@ -2,10 +2,11 @@
 id: ope-f173
 status: open
 deps: []
-links: []
+links: [ope-1f49, ope-4ba1]
 created: 2026-06-17T14:55:11Z
 type: task
 priority: 2
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Add Kerberos to the LDAP auth ladder when explicit credentials are provided at the CLI

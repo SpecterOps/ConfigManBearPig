@@ -6,6 +6,7 @@ links: []
 created: 2026-07-14T20:12:03Z
 type: bug
 priority: 1
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Fix MSSQL login/user under-population (SysResUse role@site + sam_account_name propagation)

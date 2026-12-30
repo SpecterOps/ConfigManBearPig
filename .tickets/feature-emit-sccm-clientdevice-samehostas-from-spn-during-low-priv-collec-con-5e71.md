@@ -7,6 +7,7 @@ created: 2026-07-31T18:32:21Z
 type: feature
 priority: 2
 tags: [sccm, lowpriv, edges, clientdevice]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Emit SCCM_ClientDevice + SameHostAs from SPN during low-priv collection

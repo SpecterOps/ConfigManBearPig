@@ -7,6 +7,7 @@ created: 2026-08-01T23:57:23Z
 type: task
 priority: 2
 tags: [sccm, logging, registry, wmi, run-all]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Silence expected access-denied noise on non-admin runs; show the zip path in the --run-all summary

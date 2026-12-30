@@ -7,8 +7,9 @@ particular product's permission rules. The owner must review each technology's
 design and evidence before implementation.
 
 The [SCCM permission-based edge proposal](2026-11-20-sccm-permission-edges.md)
-records the related SCCM-specific design. A general principle does not replace
-the documentation and checks required for each relationship.
+and [permission edge review](2026-12-08-permission-edge-review.md) record the
+related SCCM design. Diagrams with SCCM relationship names illustrate that
+selected design. Each relationship still needs its own evidence and checks.
 
 ## Shared group paths when an individual deny can override a grant
 
@@ -95,10 +96,12 @@ neither scope needs to contain every resource covered by the other.
 flowchart LR
     A["Alice: user"] -->|"MemberOf"| G["Operations: group"]
     B["Bob: user"] -->|"MemberOf"| G
-    G -.->|"Assigned to group"| GR["Grant role: Modify allowed"]
-    A -.->|"Assigned to user"| DR["Deny role: Modify denied"]
-    GR -.->|"Assignment applies to"| GS["Grant scope"]
-    DR -.->|"Assignment applies to"| DS["Deny scope"]
+    G -.->|"Holds assignment"| GA["Operations grant assignment"]
+    A -.->|"Holds assignment"| DA["Alice's deny assignment"]
+    GA -.->|"Assigned role"| GR["Grant role: Modify allowed"]
+    DA -.->|"Assigned role"| DR["Deny role: Modify denied"]
+    GA -.->|"Assignment applies to"| GS["Grant scope"]
+    DA -.->|"Assignment applies to"| DS["Deny scope"]
     GS -.->|"Contains"| C["Client1: resource"]
     DS -.->|"Contains"| C
 ```
@@ -201,9 +204,27 @@ and refresh requirements for each actual implementation.
 each future technology, verify its actual conflict and membership rules against
 authoritative sources and representative tests. Test an allowed member, a
 denied member, nested memberships, unrelated actions and resources, incomplete
-evidence, and a later membership import. Confirm that the denied actor cannot
-reach the action through any existing traversable route. Review actual node and
-relationship kinds and evidence presentation before implementing them.
+evidence, and a later membership import. While Alice's deny applies, confirm
+that she cannot Modify Client1 as herself through any route. Test separately
+any path that changes the acting identity or removes the deny. Verify that
+Alice can perform the change, that it takes effect, and that the identity
+acting afterward has effective Modify access to Client1.
+
+**Worked check.** Give Bob effective Modify access. First test Alice with no
+way to act as Bob or change the deny. She must have no Modify path to Client1.
+Then give her an independently verified way to act as Bob for this action.
+The green route must now reach Client1 through Bob. The red group shortcut
+would still let Alice bypass her deny while acting as herself.
+
+```mermaid
+flowchart LR
+    A["Alice: user"] -->|MemberOf| G["Operations: group"]
+    G -->|"Modify: rejected while Alice's deny applies"| C["Client1: resource"]
+    A -->|"Verified ability to act as Bob"| B["Bob: user"]
+    B -->|"Modify as Bob"| C
+    linkStyle 1 stroke:#c62828,color:#c62828,stroke-width:3px
+    linkStyle 2,3 stroke:#237a3b,color:#237a3b,stroke-width:3px
+```
 
 ## Shared group paths when grants cannot be overridden by a deny
 
@@ -283,10 +304,12 @@ scope; they are not direct resource permissions. Their expanded form is:
 flowchart LR
     A["Alice: user"] -->|"MemberOf"| G["Operations: group"]
     B["Bob: user"] -->|"MemberOf"| G
-    G -.->|"Assigned to group"| GR["Grant role: Modify allowed"]
-    A -.->|"Assigned to user"| NR["Other role: no Modify grant"]
-    GR -.->|"Assignment applies to"| GS["Grant scope"]
-    NR -.->|"Assignment applies to"| NS["Other scope"]
+    G -.->|"Holds assignment"| GA["Operations grant assignment"]
+    A -.->|"Holds assignment"| UA["Alice's other assignment"]
+    GA -.->|"Assigned role"| GR["Grant role: Modify allowed"]
+    UA -.->|"Assigned role"| NR["Other role: no Modify grant"]
+    GA -.->|"Assignment applies to"| GS["Grant scope"]
+    UA -.->|"Assignment applies to"| NS["Other scope"]
     GS -.->|"Contains"| C["Client1: resource"]
     NS -.->|"Contains"| C
 ```
@@ -384,6 +407,9 @@ establish any product's behavior.
 
 - Solid arrows represent traversable relationships.
 - Dotted arrows represent informational evidence, not attack-path steps.
+- Green highlights the selected attack path or the part reachable before a
+  non-traversable relationship.
+- Blue highlights the source assignment or association to review for remediation.
 - Red highlights a rejected connection; an annotation explicitly says when it
   is not a graph node.
 - Evidence, collection results and conditions that are not modeled as nodes are
@@ -424,6 +450,189 @@ and target. Test partial permissions, new incoming relationships, nested or
 later-imported members, and targets with different conditions. This example
 does not claim that any particular collector already supports these paths.
 
+#### Keep group membership separate from action targets
+
+A resource group can contain more than one type of target for the same action.
+For example, both virtual machines and managed app services can run deployed
+code. Each can require different permissions, run code under a different
+identity, and give the actor different onward access. Check what the action
+does on each target type and which individual targets qualify.
+
+Suppose Alice can deploy code to a VM in Production, and Bob can deploy code
+to an app service in Production. If both paths enter the same group and follow
+its membership links, BloodHound would show both actors reaching both targets.
+
+```mermaid
+flowchart LR
+    A["Alice"] -->|Deploy code| G["Production resource group"]
+    B["Bob"] -->|Deploy code| G
+    G -->|"Member path: unsupported for Bob"| V["Virtual machine"]
+    G -->|"Member path: unsupported for Alice"| P["Managed app service"]
+    linkStyle 2,3 stroke:#c62828,stroke-width:3px
+```
+
+Red marks links that would give at least one actor unsupported access.
+
+The same problem can occur when all members are the **same type**. SCCM
+separates user and device collections. Even in an SCCM device collection, one
+client can be due to run a package while another has already run it and is set
+to **Never rerun**. The collection tells us where the deployment is aimed. The
+schedule and client history tell us which device a hijack can reach.
+[SCCM package example](2026-12-29-shared-sccm-device-action-results.md#example-which-clients-will-run-a-deployed-package-again)
+
+**Design rule.** Keep membership visible as supporting evidence. Draw a
+traversable action to each verified target by default. If repeating the same
+target list adds many edges, share the list only when every incoming action
+independently supports every target, with the same effect and conditions. Keep
+each actor's proof in Composition so the reviewer can see which grant to change.
+
+An action can still end at the group when it shows authority over the group
+itself. Following that path to a member requires evidence that the same action
+reaches that member.
+
+### Preserve proven authority over a confirmed empty container
+
+**Problem:** Removing an established container-level action solely because the
+container has no members hides authority the actor still holds. Inventing a
+member to complete the path would instead claim access to a target that is not
+present.
+
+**Example**
+
+- Alice has Author and Deployer role assignments over Production Objects and the
+  Servers container. These are illustrative product roles, not AD groups.
+- The product's verified rules establish that Alice can supply chosen code and
+  arrange its deployment to Servers, including while Servers is empty.
+- A successful, complete membership observation confirms zero current members.
+- Bob has only Author over the same boundaries and lacks deployment authority.
+
+**Decision:** Preserve Alice's proven action to the confirmed empty container.
+Explain that it represents deployment authority and identifies no current member
+targets. Bob's incomplete permission combination still does not qualify.
+
+Show the verified acting identity, its calculated access and the action ending
+at Servers. Retain the contributing assignments, code-control evidence, product
+conditions, and the time and completeness of the membership observation.
+Do not draw Client1 or Client2 as a member merely because either might join later.
+
+Emptiness supplies no missing permission, executable content, approval or required
+future event. A failed or partial membership read cannot establish emptiness.
+If membership changes, check each new target against the action's requirements
+before allowing a member-level path.
+
+This is a hypothetical general example, not a claim that every product permits
+deployment to an empty container. The technology-specific rules must establish
+the authority before this representation applies.
+
+**Selected path**
+
+```mermaid
+flowchart LR
+    A["Alice: user"] -->|"Has effective access"| S["Calculated access"]
+    S -->|"Can deploy chosen code"| C["Servers: container; confirmed empty"]
+    linkStyle 0,1 stroke:#237a3b,color:#237a3b,stroke-width:3px
+```
+
+**Composition and remediation**
+
+```mermaid
+flowchart TB
+    A["Alice: user"] -->|"Has effective access"| S["Calculated access"]
+    S -->|"Can deploy chosen code"| C["Servers: container; confirmed empty"]
+    A -.->|"Assigned role: Production Objects; Servers"| R1["Author: role"]
+    A -.->|"Assigned role: Production Objects; Servers"| R2["Deployer: role"]
+    linkStyle 0,1 stroke:#237a3b,color:#237a3b,stroke-width:3px
+    linkStyle 2,3 stroke:#1565c0,color:#1565c0,stroke-width:3px
+```
+
+The labels describe a conceptual model, not approved graph kinds. The paired
+assignments, chosen-code control and complete zero-member observation justify
+the result; empty membership establishes no device execution.
+
+Legend:
+
+- Solid arrows represent traversable actions; green highlights the selected path.
+- Dotted arrows are informational assignments.
+- Blue identifies assignments to review for remediation.
+- Red identifies rejected connections or an explicitly labelled missing-result annotation.
+
+Remove or restrict a contributing authoring or deployment assignment to break
+this route. Check independent grants and retained objects before claiming access
+is removed; emptying the container does not remove the authority.
+
+**Considered alternative: omit the action until a member appears**
+
+Omission avoids displaying an action with no current member target, but hides
+Alice's established authority. It is possible, but the selected design retains
+that authority and explains the confirmed empty membership.
+
+```mermaid
+flowchart LR
+    A["Alice: user"] -->|"Has effective access"| S["Calculated access"]
+    N["Missing result: Alice retains authority over empty Servers.<br/>Annotation, not a graph node."]
+    style N fill:#ffebee,stroke:#c62828,color:#c62828
+```
+
+**Rejected alternative: invent a future member target**
+
+Client1 is not currently a member of Servers. A possible future membership does
+not justify a present member link or a path from Alice to Client1.
+
+```mermaid
+flowchart LR
+    S["Calculated access"] -->|"Can deploy chosen code"| C["Servers: container; confirmed empty"]
+    C -->|"Has member: rejected future target"| C1["Client1: resource"]
+    linkStyle 0 stroke:#237a3b,color:#237a3b,stroke-width:3px
+    linkStyle 1 stroke:#c62828,color:#c62828,stroke-width:3px
+```
+
+**Limits and checks:** Apply this principle only when evidence establishes
+authority over the container itself. An action that requires an identified
+member still needs that member; emptiness cannot waive the action's conditions.
+Distinguish confirmed zero members from unknown or incomplete observations as
+described in [the missing-evidence rule](#distinguish-missing-evidence-from-confirmed-lack-of-access).
+Audit other outgoing paths so the empty container cannot imply member-level
+access indirectly.
+
+**What did the membership read establish?** In the SCCM application example,
+Alice can supply chosen code and has deployment authority over Servers. A
+traversable arrow into Servers also exposes its outgoing device membership
+paths. The result depends on what the collector could verify for those devices.
+
+| What SCCM returned for Servers | What the graph can show |
+|---|---|
+| A complete list with zero members | Show the proven deployment action to Servers. Explain that it has zero current device targets. The path ends at the collection. |
+| Client1, followed by a failure | If Client1's membership and every execution condition for it were verified, show the action directly to Client1. Withhold the whole-Servers shortcut and report the incomplete membership read. |
+| A failure before any members were returned | Report unknown membership. Withhold the whole-Servers shortcut. Show an individual device only if independent evidence proves its complete route. |
+
+The middle case has one verified destination. A collection shortcut could
+reach another device whose execution conditions were never checked.
+
+```mermaid
+flowchart LR
+    A["Alice: User"] -->|SCCM_HasEffectiveAccess| S["Alice's calculated access: SCCM_AdminScope"]
+    S -->|SCCM_DeployApplication| D["Client1: SCCM_ClientDevice"]
+    S -->|"SCCM_DeployApplication: rejected, full coverage unknown"| C["Servers: SCCM_Collection"]
+    C -->|SCCM_HasMember| D
+    linkStyle 0,1 stroke:#237a3b,color:#237a3b,stroke-width:3px
+    linkStyle 2 stroke:#c62828,color:#c62828,stroke-width:3px
+```
+
+The [SCCM incomplete-membership example](2026-12-08-permission-edge-review.md#membership-collection-is-incomplete)
+also covers reporting the gap when Client1 has an independently supported route.
+
+Test complete empty membership, insufficient permissions, failed or truncated
+reads, and changes between empty and populated membership. Confirm that new
+targets qualify and obsolete member links disappear under the actual
+[import behavior](#explain-snapshots-changes-and-later-imports).
+The selected SCCM application is documented for
+[applications](../edges/SCCM_DeployApplication.md),
+[baselines](../edges/SCCM_DeployBaseline.md),
+[classic packages/programs](../edges/SCCM_DeployPackage.md) and
+[task sequences](../edges/SCCM_DeployTaskSequence.md). Those design selections
+do not validate future collector output or waive HijackDeployed future-run
+requirements.
+
 ### Combine permissions for the actor who holds them
 
 **Problem:** Alice belongs to Authors and Deployers. Authors supplies one
@@ -461,6 +670,45 @@ flowchart LR
 **Evidence and checks:** Verify membership, nesting, each required permission
 and its boundary. Test an actor with the complete combination, an actor with
 only one part, and assignments covering different resources.
+
+### Start the access path at the identity that can act
+
+**Decision.** When an application authorizes identities from another system,
+start the traversable access path at the verified identity that can exercise
+the permissions. In Composition, show the identity mappings, memberships,
+and application grants that explain the path. If an application account can
+act independently, evaluate the permissions of that account separately.
+
+**Why it matters in SCCM.** Alice belongs to the AD groups Application Authors
+and Application Deployers. SCCM has an administrator record for each group.
+One record supplies the permission to create an application with code Alice
+chooses. The other supplies the permission to deploy it. Assume the grants
+apply to the same application scope and target device, and the delivery and
+execution requirements are verified. Alice can do both through her AD account
+even though SCCM has no individual administrator record for her. Bob belongs
+only to Application Authors and can supply code but cannot deploy it through
+these grants.
+
+```mermaid
+flowchart LR
+    A["Alice: AD User"] -->|MemberOf| G1["Application Authors: AD Group"]
+    A -->|MemberOf| G2["Application Deployers: AD Group"]
+    B["Bob: AD User"] -->|MemberOf| G1
+    G1 -->|SCCM_IsMappedTo| R1["SCCM administrator record: authoring grant"]
+    G2 -->|SCCM_IsMappedTo| R2["SCCM administrator record: deployment grant"]
+    A -->|SCCM_HasEffectiveAccess| S["Alice's calculated SCCM access"]
+    S -->|SCCM_DeployApplication| D["Client1: SCCM_ClientDevice"]
+    linkStyle 5,6 stroke:#237a3b,stroke-width:3px
+```
+
+Solid arrows are traversable. Green marks Alice's selected execution path. Requiring an individual SCCM record would hide her
+path. Starting the combined path at the Authors record would make deployment
+appear reachable by Bob through his membership. Starting at Alice preserves
+her real access, and showing both group grants in Composition lets a reviewer
+see which memberships or grants to change. Check for alternate grants before
+concluding that removing either contribution ends the path.
+
+See the [SCCM effective access example](../edges/SCCM_HasEffectiveAccess.md#considered-alternative-require-an-sccm_adminuser-entry-hop).
 
 ### A partial permission is not automatically a complete action
 
@@ -519,6 +767,101 @@ flowchart LR
 possible, which assignment can be used, and whether the changed authority can
 reach the target. Test cases in which one of those steps is missing.
 
+### Independently removable grants need separate identities
+
+**Problem:** Alice and Bob can each have a separate grant with the same role,
+collections and security scopes. Merging those grants into one node makes
+independent changes look shared and obscures which source record to change.
+
+**Decision:** Preserve the identity and owner of each independently removable
+source grant. Matching permission contents do not make two grants the same
+grant. When grants are represented as nodes, keep separate assignment nodes
+for different owners. They may reference the same role, collection and scope
+nodes. This principle does not require every collector to introduce grant nodes;
+an alternative representation must preserve the same ownership and independent
+remediation information.
+
+**Example:** Alice and Bob each hold an Author role assignment over the Servers
+collection and Production Objects scope. These are illustrative product roles
+and boundaries. Each assignment is independently removable; neither assignment
+alone establishes a complete chosen-code execution capability.
+
+**Composition and remediation**
+
+```mermaid
+flowchart LR
+    A["Alice: grant owner"] -.->|"Owns source grant"| GA["Alice's assignment"]
+    B["Bob: grant owner"] -.->|"Owns source grant"| GB["Bob's assignment"]
+    GA -.->|"Assigned role"| R["Author: role"]
+    GB -.->|"Assigned role"| R
+    GA -.->|"Assigned collection"| C["Servers: collection"]
+    GB -.->|"Assigned collection"| C
+    GA -.->|"Assigned scope"| S["Production Objects: scope"]
+    GB -.->|"Assigned scope"| S
+    linkStyle 0,4,6 stroke:#1565c0,color:#1565c0,stroke-width:3px
+```
+
+All dotted connections are informational support. Blue highlights Alice's
+grant associations to review for remediation; Bob's associations remain
+independent. Labels are descriptive placeholders, not approved graph kinds.
+Removing Alice's grant does not remove Bob's. Changing a shared role definition
+can affect both, where the product permits that change; distinguish that action
+from removing one assignment.
+
+**One role assigned over two different scopes.** In this SCCM example Alice
+has Application Author over Production Apps only. Bob has the same role over
+Test Apps only. Both assignments reference the Servers collection.
+
+```mermaid
+flowchart LR
+    A["Alice: SCCM_AdminUser"] -. SCCM_HasAssignment .-> GA["Alice's grant: SCCM_RoleAssignment"]
+    B["Bob: SCCM_AdminUser"] -. SCCM_HasAssignment .-> GB["Bob's grant: SCCM_RoleAssignment"]
+    GA -. SCCM_Contains .-> R["Application Author: SCCM_SecurityRole"]
+    GB -. SCCM_Contains .-> R
+    GA -. SCCM_Contains .-> P["Production Apps: SCCM_SecurityScope"]
+    GB -. SCCM_Contains .-> T["Test Apps: SCCM_SecurityScope"]
+    GA -. SCCM_Contains .-> C["Servers: SCCM_Collection"]
+    GB -. SCCM_Contains .-> C
+    linkStyle 0,4 stroke:#1565c0,color:#1565c0,stroke-width:3px
+```
+
+To find who holds Author on Production Apps, start at each person's assignment
+and read its role and scope together. Only Alice's grant references Production
+Apps. The blue links identify her grant and the scope association to review.
+Removing her grant leaves Bob's Test Apps grant and the single shared role
+definition intact. [Selected SCCM assignment layout](2026-12-08-permission-edge-review.md#selected-role-assignment-nodes)
+
+**Rejected alternative: merge identical grants across owners**
+
+```mermaid
+flowchart LR
+    A["Alice: grant owner"] -.->|"Rejected shared ownership"| G["One merged assignment"]
+    B["Bob: grant owner"] -.->|"Rejected shared ownership"| G
+    G -.->|"Shared assignment boundary"| C["Servers: collection"]
+    linkStyle 0,1,2 stroke:#c62828,color:#c62828,stroke-width:3px
+```
+
+The red dotted connections show the rejected representation. Removing the
+merged node or its collection association would appear to change both grants.
+A shared permission template can be valid when each owner's separate assignment
+is retained elsewhere; it cannot replace those independently removable grants.
+
+**Share evidence of the same grant:** If Alice and Bob inherit one grant owned
+by Operations, their calculated access can reference that one original group
+grant. Do not copy it per inheriting user. Removing that source grant can affect
+both users; removing Alice's membership affects only the routes using that
+membership. Check other memberships and grants before claiming access is gone.
+
+**Evidence and checks:** Follow the source system's actual assignment ownership
+and grouping rules. Include the owner in assignment identity; do not invent a
+native assignment identifier or collapse distinct grants merely because their
+contents match. Check two owners with identical grants, removal of either grant,
+a change to one grant's boundary, a shared role-definition change, and multiple
+users inheriting one group grant. Verify withdrawal of obsolete evidence under
+the actual import behavior. These are required future checks, not reported test
+results. The SCCM-specific decision and diagrams are recorded in the
+[effective-access edge documentation](../edges/SCCM_HasEffectiveAccess.md#assignment-ownership).
+
 ### Preserve independent routes and explain remediation
 
 **Problem:** Alice can reach Client1 through either a group grant or a direct
@@ -544,6 +887,32 @@ each route separately; remove one in a representative test and verify whether
 the other still supports the action. Document what remediation does and does
 not establish about earlier activity.
 
+**Where the explanation belongs.** Consider two people who can each deploy
+their chosen application to Servers. In the selected SCCM design, Alice and
+Bob may share a calculated result when their complete access matches in the
+same hierarchy, including execution rights, timing, and material conditions.
+Assume each has a separate qualifying grant and every Servers member qualifies.
+
+```mermaid
+flowchart LR
+    A["Alice: User"] -->|SCCM_HasEffectiveAccess| S["Shared calculated access: SCCM_AdminScope"]
+    B["Bob: User"] -->|SCCM_HasEffectiveAccess| S
+    S -->|SCCM_DeployApplication| C["Servers: SCCM_Collection"]
+    linkStyle 0,1,2 stroke:#237a3b,color:#237a3b,stroke-width:3px
+```
+
+| Operator's question | What the design should explain |
+|---|---|
+| Why does Alice enter this result? | The `SCCM_HasEffectiveAccess` Composition shows the memberships, administrator records and assignments that establish Alice's entry. Keep Bob's proof separately identifiable. Check that removing Alice's only qualifying grant withdraws her entry and preserves Bob's. |
+| Why does this action reach this target? | The action's Composition shows its supporting relationships. Its edge panel explains each independently sufficient route, including the application, target, execution conditions and remediation. |
+
+For example, Payroll and Inventory can independently support one
+`SCCM_HijackDeployedApplication` edge to Client1. If Payroll's scheduled run
+disappears, remove Payroll's explanation. Retain the edge while Inventory's
+own permissions, target and scheduled operation still qualify. See the
+[shared-result Composition diagram](../edges/SCCM_HasEffectiveAccess.md#case-actors-share-an-identical-complete-result)
+and [two-application example](2026-12-08-permission-edge-review.md#evidence-that-stays-paired).
+
 ### State the acting identity, destination and conditions
 
 **Problem:** A connection labelled Execute can hide whether code runs as a
@@ -551,22 +920,52 @@ system account or as a signed-in user, which machine or user is affected, and
 whether a future event must happen. Those differences change what the path
 means and whether it is usable.
 
-**Selected approach:** Establish the acting identity and actual destination;
-preserve the execution identity, timing, trigger, and other material conditions
-in the relationship's meaning or supporting explanation. Keep each condition
-paired with the route it supports. Distinguish verified facts from assumptions.
+**Decision.** Establish the acting identity, execution identity, destination,
+timing and trigger for each route. If an action depends on an unconfirmed
+non-default condition or still requires another person's approval, the action
+must be non-traversable. Show a conditional relationship only when the evidence
+establishes what the actor can already do and identifies the outstanding
+condition. If the evidence cannot establish even that much, report what is
+unknown. Document any accepted default assumptions for the particular technology.
+
+**Example.** Alice can author her own script and run scripts on Servers.
+Hierarchy policy requires someone else to approve her changed code. Approval
+is outstanding. Bob can run a fixed approved script but cannot choose its code.
+Only Alice qualifies for the informational relationship shown here.
 
 ```mermaid
 flowchart LR
-    A["Alice: acting user"] -->|"Verified action"| C["Client1: destination"]
+    A["Alice: User"] -->|SCCM_HasEffectiveAccess| S["Alice's calculated access: SCCM_AdminScope"]
+    S -. SCCM_RunScriptWithApproval .-> C["Servers: SCCM_Collection"]
+    C -->|SCCM_HasMember| D["Client1: SCCM_ClientDevice"]
+    linkStyle 0 stroke:#237a3b,color:#237a3b,stroke-width:3px
 ```
 
-In this example, execution identity and trigger are described in the route's
-supporting explanation, not invented as graph nodes. **Rejected alternative:**
-one unexplained generic execution claim that treats every identity and trigger
-as interchangeable. **Evidence and checks:** Verify identity resolution,
-target, event, timing and all applicable conditions independently; test a case
-where each necessary condition is absent.
+The green path ends at Alice's calculated access. Client1's verified membership
+cannot carry Alice across the dotted approval relationship. Test Alice with
+approval outstanding and Bob with fixed-code rights only. Also test missing
+evidence for a required non-default setting. A note in the edge panel cannot
+stop traversal of a solid arrow. [SCCM approval-dependent script example](../edges/SCCM_RunScriptWithApproval.md#example-and-rule)
+
+### Resolve names before joining identities
+
+Two sources may use the same display name for different accounts or devices.
+A mistaken match can give one account another account's permissions. Resolve
+the identity within the domain, host, tenant or hierarchy that issued it.
+
+| Available evidence | How to use it |
+|---|---|
+| A source ID unique within a known boundary | Use the ID together with that boundary wherever the same ID could recur elsewhere. |
+| A name that resolves to one verified ID in the correct boundary | Use the resolved ID and preserve the original name as evidence for the match. |
+| No ID, but the product guarantees that names are unique in that boundary | Use the qualified name. Check for duplicates where possible and record the basis for the match. |
+| A partial search returns one candidate, or several plausible matches remain | Keep the original observation and any best-effort candidate information. Record where the collector looked and why the match remains uncertain. Withhold traversal that depends on selecting a candidate. Preserve routes with independent proof. |
+
+**Worked check.** Alice has a proven SCCM deployment route to the SCCM client
+named Client1. Two AD computer records could represent that device. Keep the
+deployment path to the SCCM client and report the unresolved AD match. If later
+evidence identifies one computer uniquely, draw the verified `SCCM_SameHostAs`
+relationship to that computer only. Also test a partial search that returns
+just one of the two records. [SCCM identity checks](2026-12-08-permission-edge-review.md#windows-identity-and-supporting-relationships)
 
 ### Distinguish missing evidence from confirmed lack of access
 

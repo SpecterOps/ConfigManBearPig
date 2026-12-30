@@ -6,6 +6,7 @@ links: []
 created: 2026-07-16T19:27:11Z
 type: task
 priority: 2
+updated: 2026-09-30T20:30:02Z
 ---
 
 # collect sccm --run-all: end-to-end flag + shared orchestration lib fn

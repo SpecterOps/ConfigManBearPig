@@ -4,6 +4,22 @@ Status: name and traversable complete-execution meaning selected, December 16,
 2026. The collector does not emit this kind. Remaining route checks and evidence
 fields still need review; this design decision authorizes no code or schema edit.
 
+Layout B is [selected for Composition](../proposals/2026-12-08-permission-edge-review.md#selected-role-assignment-nodes):
+
+- SCCM_RoleAssignment keeps one source grant's role, assigned collections and
+  assigned security scopes together.
+- SCCM_AdminScope represents the acting principal's calculated effective
+  permissions from all applicable SCCM_AdminUser records, including group-backed
+  records reached through verified membership.
+
+Assignment, role, scope and collection support is informational and
+non-traversable. Actions originate at AdminScope after the complete permission
+and execution checks. The [SCCM_HasEffectiveAccess reference](SCCM_HasEffectiveAccess.md)
+explains direct and combined group grants. Supporting grants use
+[SCCM_HasAssignment](SCCM_HasAssignment.md) and [SCCM_Contains](SCCM_Contains.md).
+These selected names and endpoints remain unimplemented; source checks and final
+schema review are still required.
+
 | Source kind | Relationship kind | Destination kind |
 |---|---|---|
 | SCCM_AdminScope | SCCM_RunScript | SCCM_ClientDevice |
@@ -12,6 +28,17 @@ fields still need review; this design decision authorizes no code or schema edit
 Selected traversable execution action. The collection combination is permitted
 only when the complete capability applies to every reachable device under the
 selected collection rules. It is not a relationship granting access to AD Users.
+
+Each SCCM_RoleAssignment has exactly one owning SCCM_AdminUser. Identical
+role/collection/scope combinations belonging to different administrator records
+remain separate assignments. They may reference the same Role, Collection and
+SecurityScope nodes. Multiple calculated AdminScopes may use the same original
+group-backed grant as evidence; do not copy it for each inheriting user.
+
+A required script-execution role edit uses the selected
+[SCCM_ModifyRoleAndRunScript](SCCM_ModifyRoleAndRunScript.md) consequence from AdminScope.
+This ordinary action requires complete authority already held; the derived
+consequence must retain the required role change and its own complete proof.
 
 ## Example and rule
 
@@ -60,12 +87,20 @@ flowchart TB
     C -->|SCCM_HasMember| C1["Client1: SCCM_ClientDevice"]
     C -->|SCCM_HasMember| C2["Client2: SCCM_ClientDevice"]
     A -->|SCCM_IsMappedTo| AU[SCCM_AdminUser]
-    AU -. "SCCM_IsAssigned: Production Scripts; Servers" .-> Author["Script Author: SCCM_SecurityRole"]
-    AU -. "SCCM_IsAssigned: Production Scripts; Servers" .-> Approver["Script Approver: SCCM_SecurityRole"]
-    AU -. "SCCM_IsAssigned: Production Scripts; Servers" .-> Runner["Script Runner: SCCM_SecurityRole"]
-    AU -. SCCM_IsAssigned .-> C
+    AU -. "SCCM_HasAssignment" .-> Grant_Author["Script Author grant: SCCM_RoleAssignment"]
+    Grant_Author -. "SCCM_Contains" .-> Author["Script Author: SCCM_SecurityRole"]
+    Grant_Author -. "SCCM_Contains" .-> ScopeEvidence0["Production Scripts: SCCM_SecurityScope"]
+    Grant_Author -. "SCCM_Contains" .-> C
+    AU -. "SCCM_HasAssignment" .-> Grant_Approver["Script Approver grant: SCCM_RoleAssignment"]
+    Grant_Approver -. "SCCM_Contains" .-> Approver["Script Approver: SCCM_SecurityRole"]
+    Grant_Approver -. "SCCM_Contains" .-> ScopeEvidence0
+    Grant_Approver -. "SCCM_Contains" .-> C
+    AU -. "SCCM_HasAssignment" .-> Grant_Runner["Script Runner grant: SCCM_RoleAssignment"]
+    Grant_Runner -. "SCCM_Contains" .-> Runner["Script Runner: SCCM_SecurityRole"]
+    Grant_Runner -. "SCCM_Contains" .-> ScopeEvidence0
+    Grant_Runner -. "SCCM_Contains" .-> C
     linkStyle 0,1,2,3 stroke:#237a3b,color:#237a3b,stroke-width:3px
-    linkStyle 5,6,7,8 stroke:#1565c0,color:#1565c0,stroke-width:2px
+    linkStyle 5,7,8,9,11,12,13,15,16 stroke:#1565c0,color:#1565c0,stroke-width:2px
 ```
 
 Legend:
@@ -121,9 +156,11 @@ hierarchy policy needs its own reviewed authority and sequence.
 
 The owner selected a separate non-traversable
 [SCCM_RunScriptWithApproval](SCCM_RunScriptWithApproval.md) relationship to make
-approval-dependent access visible without creating an execution path. Its exact
-eligibility boundary is being clarified separately. Do not emit SCCM_RunScript
-for a route whose required approval is still dependent on another person's choice.
+approval-dependent access visible without creating an execution path. It requires
+chosen-code control and execution rights, with another approver's approval as
+the only missing prerequisite. Run-only access to fixed prepared scripts does
+not qualify for either relationship. Do not emit SCCM_RunScript for a route
+whose required approval is still dependent on another person's choice.
 
 ## Before drawing the path
 

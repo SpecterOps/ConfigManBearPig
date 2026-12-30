@@ -6,6 +6,7 @@ links: []
 created: 2026-08-01T21:46:07Z
 type: task
 priority: 2
+updated: 2026-09-30T20:30:02Z
 ---
 
 # CI red: --help substring tests break under forced colour and narrow terminals -type bug -priority 1 -tags testing,ci,cli,help -assignee cthompson -description The three --run-integration-tests / --compare-to-zip / --integration-privilege help assertions in tests/integration_cli_flags_test.py search the rendered --help text for a literal flag name. Typer forces colour whenever GITHUB_ACTIONS, FORCE_COLOR or PY_COLORS is set (typer/rich_utils.py), and the styling lands inside the option name, so the search misses a flag that is plainly on screen. Every GitHub runner sets GITHUB_ACTIONS, so CI went red at 99596fd -- the commit that first added this file to the CI list. The flags themselves are correctly registered; this is a test defect only. A second independent trigger: below 75 columns the long names fold across two lines and the same search fails. -acceptance The CI list is green under GITHUB_ACTIONS=true and at a narrow terminal width; guards exist that fail if either normalisation is removed.

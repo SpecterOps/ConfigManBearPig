@@ -7,6 +7,7 @@ created: 2026-07-15T19:24:10Z
 type: task
 priority: 2
 tags: [sccm, cli, logging]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # SCCM collect: silence dlt progress bars by default (--progress off)

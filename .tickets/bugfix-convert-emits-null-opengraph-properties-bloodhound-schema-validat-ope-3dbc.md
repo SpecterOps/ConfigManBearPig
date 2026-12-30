@@ -2,11 +2,12 @@
 id: ope-3dbc
 status: closed
 deps: []
-links: []
+links: [ope-9271]
 created: 2026-06-29T16:25:42Z
 type: bug
 priority: 1
 tags: [convert, opengraph, bloodhound]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Convert emits null OpenGraph properties -> BloodHound schema validation rejects file

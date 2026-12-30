@@ -8,6 +8,7 @@ type: feature
 priority: 1
 assignee: Mayyhem
 tags: [sccm, dhcp, pxe, cred-1, credentials]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # DHCP Collection and PXE Credential Theft Chain (CRED-1)

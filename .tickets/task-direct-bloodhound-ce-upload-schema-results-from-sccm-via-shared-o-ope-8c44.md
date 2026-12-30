@@ -2,11 +2,12 @@
 id: ope-8c44
 status: closed
 deps: []
-links: [Ope-8wi2, ope-feb0]
+links: [Ope-8wi2, ope-feb0, ope-2419]
 created: 2026-07-24T13:45:49Z
 type: task
 priority: 2
 tags: [sccm, bloodhound, upload, shared-lib, collector-common]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Direct BloodHound CE upload (schema + results) from SCCM via shared openhound-collector-common uploader

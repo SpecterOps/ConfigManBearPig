@@ -7,6 +7,7 @@ created: 2026-06-29T16:59:40Z
 type: task
 priority: 2
 tags: [sccm, collect, summary, tech-debt]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Collect summary: replace directory scan with true per-run dlt metric

@@ -1,0 +1,77 @@
+﻿{
+    "checkedUTC":  "2026-12-17T23:35:07.3079025Z",
+    "runTags":  [
+                    "CMBP-PERM-d4efc51b",
+                    "CMBP-PERM-bd1e18c4"
+                ],
+    "remainingServerObjects":  0,
+    "remainingADUsers":  0,
+    "remainingDiscoveredUsers":  0,
+    "remainingClientPolicies":  0,
+    "remainingMarkers":  0,
+    "serverChecks":  [
+                         {
+                             "runTag":  "CMBP-PERM-d4efc51b",
+                             "class":  "SMS_Collection",
+                             "remaining":  0
+                         },
+                         {
+                             "runTag":  "CMBP-PERM-d4efc51b",
+                             "class":  "SMS_Role",
+                             "remaining":  0
+                         },
+                         {
+                             "runTag":  "CMBP-PERM-d4efc51b",
+                             "class":  "SMS_Package",
+                             "remaining":  0
+                         },
+                         {
+                             "runTag":  "CMBP-PERM-d4efc51b",
+                             "class":  "SMS_SecuredCategory",
+                             "remaining":  0
+                         },
+                         {
+                             "runTag":  "CMBP-PERM-d4efc51b",
+                             "class":  "SMS_Advertisement",
+                             "remaining":  0
+                         },
+                         {
+                             "runTag":  "CMBP-PERM-bd1e18c4",
+                             "class":  "SMS_Collection",
+                             "remaining":  0
+                         },
+                         {
+                             "runTag":  "CMBP-PERM-bd1e18c4",
+                             "class":  "SMS_Role",
+                             "remaining":  0
+                         },
+                         {
+                             "runTag":  "CMBP-PERM-bd1e18c4",
+                             "class":  "SMS_Package",
+                             "remaining":  0
+                         },
+                         {
+                             "runTag":  "CMBP-PERM-bd1e18c4",
+                             "class":  "SMS_SecuredCategory",
+                             "remaining":  0
+                         },
+                         {
+                             "runTag":  "CMBP-PERM-bd1e18c4",
+                             "class":  "SMS_Advertisement",
+                             "remaining":  0
+                         }
+                     ],
+    "advertisementIDs":  [
+                             "PS120022",
+                             "PS120023",
+                             "PS120024"
+                         ],
+    "markerPaths":  [
+                        "C:\\Windows\\Temp\\cmbp-5dba9430d1f244ef.txt",
+                        "C:\\Windows\\Temp\\cmbp-c31dd0ba5d26489b.txt",
+                        "C:\\Windows\\Temp\\cmbp-7dde7f71545e4ced.txt",
+                        "C:\\Windows\\Temp\\cmbp-6fbcfd1cf03544c4.txt",
+                        "C:\\Windows\\Temp\\cmbp-8bfbd5d9865c4332.txt",
+                        "C:\\Windows\\Temp\\cmbp-212e3ee161dd4d15.txt"
+                    ]
+}

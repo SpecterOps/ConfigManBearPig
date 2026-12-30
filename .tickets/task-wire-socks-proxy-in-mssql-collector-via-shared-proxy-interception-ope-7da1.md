@@ -1,12 +1,13 @@
 ---
 id: ope-7da1
 status: open
-deps: []
+deps: [ope-fbb0]
 links: [ope-fbb0]
 created: 2026-07-20T14:27:20Z
 type: task
 priority: 2
 tags: [mssql, proxy]
+updated: 2026-12-16T22:01:11Z
 ---
 
 # Wire --socks-proxy in MSSQL collector via shared proxy interception

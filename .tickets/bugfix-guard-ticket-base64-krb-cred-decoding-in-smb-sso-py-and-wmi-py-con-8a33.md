@@ -2,11 +2,12 @@
 id: con-8a33
 status: closed
 deps: []
-links: []
+links: [con-0170]
 created: 2026-07-31T16:53:57Z
 type: bug
 priority: 3
 tags: [sccm, auth, kerberos, ux, robustness]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Guard --ticket base64/KRB-CRED decoding in smb_sso.py and wmi.py

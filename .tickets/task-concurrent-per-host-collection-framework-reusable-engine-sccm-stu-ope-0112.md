@@ -2,10 +2,11 @@
 id: ope-0112
 status: closed
 deps: []
-links: []
+links: [ope-7e54]
 created: 2026-06-03T19:29:02Z
 type: task
 priority: 2
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Concurrent per-host collection framework (reusable engine + SCCM stubs) -type task -priority 1 -description Build the portable phased_pipeline engine (work queue, bounded streams, ordered per-target phase runner, thread pool with recursion + quiescent shutdown) and the SCCM adapter that plugs in stub phases, per-table emit resources, two-stage main.py orchestration, and per-host log blocks. Stubs only; real collectors are follow-ups. Plan: sccm/sccm/docs/superpowers/plans/2026-06-03-per-host-collection-framework.md

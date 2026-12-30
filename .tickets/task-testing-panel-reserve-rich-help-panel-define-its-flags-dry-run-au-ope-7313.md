@@ -8,6 +8,7 @@ type: task
 priority: 2
 assignee: Mayyhem
 tags: [sccm, cli, help, testing]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Testing panel: reserve rich_help_panel; define its flags (dry-run / auth pre-flight) later

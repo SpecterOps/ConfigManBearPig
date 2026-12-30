@@ -7,6 +7,7 @@ created: 2026-07-01T13:49:51Z
 type: task
 priority: 2
 tags: [sccm, local, logging]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Quiet expected non-SCCM-client root\CCM namespace error in local collector

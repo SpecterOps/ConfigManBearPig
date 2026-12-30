@@ -6,6 +6,7 @@ links: []
 created: 2026-07-22T15:20:22Z
 type: task
 priority: 1
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Fix ordered-log per-host grouping; always-DEBUG full log; rename logs; truncate HTTP content log

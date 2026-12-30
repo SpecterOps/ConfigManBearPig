@@ -2,11 +2,12 @@
 id: ope-4ba1
 status: open
 deps: []
-links: [ope-b7b2]
+links: [ope-b7b2, ope-1f49, ope-7da1, ope-f173]
 created: 2026-07-22T13:48:15Z
 type: task
 priority: 4
 tags: [shared-lib, openhound-collector-common, ldap, logging, auth]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Make shared AdClient credential-summary warning flag-name-agnostic (do not name collector-specific CLI flags)

@@ -1,14 +1,42 @@
 # SCCM_RunStatusFilter
 
-Status: proposed name and rules for discussion, December 16, 2026. The collector
-does not emit this kind. No code or schema change is approved by this draft.
+Status: name and traversable site-server execution meaning selected, December 16,
+2026. The collector does not emit this kind. Remaining evidence and implementation
+checks are pending; this design does not approve code or schema changes.
+
+Layout B is [selected for Composition](../proposals/2026-12-08-permission-edge-review.md#selected-role-assignment-nodes):
+
+- SCCM_RoleAssignment keeps one source grant's role, assigned collections and
+  assigned security scopes together.
+- SCCM_AdminScope represents the acting principal's calculated effective
+  permissions from all applicable SCCM_AdminUser records, including group-backed
+  records reached through verified membership.
+
+Assignment, role, scope and collection support is informational and
+non-traversable. Actions originate at AdminScope after the complete permission
+and execution checks. The [SCCM_HasEffectiveAccess reference](SCCM_HasEffectiveAccess.md)
+explains direct and combined group grants. Supporting grants use
+[SCCM_HasAssignment](SCCM_HasAssignment.md) and [SCCM_Contains](SCCM_Contains.md).
+These selected names and endpoints remain unimplemented; source checks and final
+schema review are still required.
 
 | Source kind | Relationship kind | Destination kind |
 |---|---|---|
 | SCCM_AdminScope | SCCM_RunStatusFilter | Computer |
 
-Proposed traversable execution action ending at the actual executing site-server
+Selected traversable execution action ending at the actual executing site-server
 Computer. No SCCM client, client-device destination or device deployment is required.
+
+Each SCCM_RoleAssignment has exactly one owning SCCM_AdminUser. Identical
+role/collection/scope combinations belonging to different administrator records
+remain separate assignments. They may reference the same Role, Collection and
+SecurityScope nodes. Multiple calculated AdminScopes may use the same original
+group-backed grant as evidence; do not copy it for each inheriting user.
+
+A required site-execution role edit uses the selected
+[SCCM_ModifyRoleAndRunStatusFilter](SCCM_ModifyRoleAndRunStatusFilter.md) consequence from AdminScope.
+This ordinary action requires complete authority already held; the derived
+consequence must retain the required role change and its own complete proof.
 
 ## Example and rule
 
@@ -52,10 +80,12 @@ flowchart TB
     A["Alice: User"] -->|SCCM_HasEffectiveAccess| S[SCCM_AdminScope]
     S -->|SCCM_RunStatusFilter| H["PS1-PSS: Computer"]
     A -->|SCCM_IsMappedTo| AU[SCCM_AdminUser]
-    AU -. "SCCM_IsAssigned: Default; empty Servers" .-> R["Site Status Manager: SCCM_SecurityRole"]
-    AU -. SCCM_IsAssigned .-> C["Servers: SCCM_Collection; empty"]
+    AU -. "SCCM_HasAssignment" .-> Grant_R["Site Status Manager grant: SCCM_RoleAssignment"]
+    Grant_R -. "SCCM_Contains" .-> R["Site Status Manager: SCCM_SecurityRole"]
+    Grant_R -. "SCCM_Contains" .-> ScopeEvidence0["Default: SCCM_SecurityScope"]
+    Grant_R -. "SCCM_Contains" .-> C["Servers: SCCM_Collection; empty"]
     linkStyle 0,1 stroke:#237a3b,color:#237a3b,stroke-width:3px
-    linkStyle 3,4 stroke:#1565c0,color:#1565c0,stroke-width:2px
+    linkStyle 3,5,6 stroke:#1565c0,color:#1565c0,stroke-width:2px
 ```
 
 Legend:
@@ -71,7 +101,9 @@ Unmodeled supporting facts:
 - The host match identifies the executing site server, not merely the queried provider.
 
 Add verified membership chains when the assignment is inherited. Rule commands,
-status events and scope annotations are evidence, not new graph node kinds.
+status events remain evidence. The selected scope and assignment nodes identify
+its granting scope and role/collection pairing; the empty collection is not the
+source of site authority.
 
 ## Rejected alternative: reach clients through the assigned collection
 
@@ -93,7 +125,7 @@ database or provider host needs separately established host/account authority.
 ## Considered alternative: retain the earlier generic execution name
 
 The earlier SYSTEM-execution category can describe the result, but hides the
-status-filter mechanism. The recommended method-specific name makes the cause
+status-filter mechanism. The selected method-specific name makes the cause
 visible in the attack path while the panel explains the permissions and event.
 
 ```mermaid
@@ -136,6 +168,7 @@ alone does not remove authority to create another; check independent routes too.
 Before implementation, verify sufficient/insufficient operations, wrong scope
 with separate broad Read, empty collections, absent clients, usable/unusable
 events, rule processing and the correct host in distributed or active/passive
-arrangements. Inspect the actual panel, Composition and withdrawal on reimport.
-No new live experiment was run for this draft. The proposed name, final evidence
-fields, source-read requirements and schema still need review.
+arrangements. Inspect the actual panel, Composition and the output of a new run after a permission change.
+No new live experiment was run for this draft. The name and site-server
+destination are selected; final evidence fields, source-read requirements,
+remaining route checks and schema still need review.

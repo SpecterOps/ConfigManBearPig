@@ -7,6 +7,7 @@ created: 2026-07-29T19:21:09Z
 type: bug
 priority: 2
 tags: [logging, adminservice, sccm]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # AdminService read timeout silently reported as 'Collected 0'

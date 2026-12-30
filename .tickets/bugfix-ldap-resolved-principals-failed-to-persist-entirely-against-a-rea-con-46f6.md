@@ -7,6 +7,7 @@ created: 2026-09-08T00:00:00Z
 type: bug
 priority: 1
 tags: [real-env, ldap, dlt]
+updated: 2026-10-07T01:23:11Z
 ---
 
 # ldap_resolved_principals failed to persist entirely against a real environment

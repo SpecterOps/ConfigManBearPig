@@ -7,6 +7,7 @@ created: 2026-07-31T18:32:46Z
 type: task
 priority: 3
 tags: [sccm, fixtures, mssql, lowpriv]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Reconcile SCCM_AssignAllPermissions SMS-Provider-hosts count against PS1 logic

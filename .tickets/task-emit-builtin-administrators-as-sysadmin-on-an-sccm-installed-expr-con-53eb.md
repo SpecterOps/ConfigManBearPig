@@ -7,6 +7,7 @@ created: 2026-08-01T18:04:06Z
 type: task
 priority: 3
 tags: [sccm, mssql, secondary, bloodhound]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Emit BUILTIN\Administrators as sysadmin on an SCCM-installed Express secondary site database

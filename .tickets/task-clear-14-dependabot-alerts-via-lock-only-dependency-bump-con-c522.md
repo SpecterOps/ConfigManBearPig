@@ -7,6 +7,7 @@ created: 2026-07-31T14:06:46Z
 type: task
 priority: 1
 tags: [security, dependencies]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Clear 14 Dependabot alerts via lock-only dependency bump

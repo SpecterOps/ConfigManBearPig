@@ -7,6 +7,7 @@ created: 2026-07-20T18:30:23Z
 type: task
 priority: 2
 tags: [sccm, edge-help, docs]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Make HasUser edges' abuse info less prescriptive

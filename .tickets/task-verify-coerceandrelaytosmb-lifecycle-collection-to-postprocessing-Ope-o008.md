@@ -8,6 +8,7 @@ type: task
 priority: 1
 assignee: Mayyhem
 tags: [sccm, audit, relay, smb]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Verify CoerceAndRelayToSMB Lifecycle (Collection to Postprocessing)

@@ -7,6 +7,7 @@ created: 2026-06-25T19:45:07Z
 type: feature
 priority: 1
 tags: [mssql, opengraph, port]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # MSSQL OpenHound collector port (MSSQLHound parity)

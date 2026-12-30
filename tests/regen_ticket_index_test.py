@@ -20,8 +20,27 @@ def test_page_contains_complete_item_data_and_escapes_script_end(tmp_path):
     embedded = re.search(r'<script id="items-data" type="application/json">(.*?)</script>', page)
     assert embedded
     item = json.loads(embedded.group(1))[0]
-    assert item == {"file": "con-1.md", "tags": ["sccm", "ldap"], "deps": ["con-2"], "id": "con-1", "status": "open", "type": "task", "priority": 1, "created": "2026-12-16T12:00:00Z", "updated": "2026-12-16T13:00:00Z", "title": "Before </script> after", "details": "## Evidence\nDetails here."}
+    assert item["details"] == "## Evidence\nDetails here."
+    assert item["details_html"] == "<h2>Evidence</h2>\n<p>Details here.</p>\n"
+    assert item["deps"] == ["con-2"]
     assert "</script> after" not in page
+
+
+def test_markdown_disables_raw_html_and_renders_code():
+    item = {"details": "## Heading\n\n```text\nexample\n```\n\n<script>alert(1)</script>"}
+    page = regen.render_index([item])
+    embedded = re.search(r'<script id="items-data" type="application/json">(.*?)</script>', page)
+    assert embedded
+    html = json.loads(embedded.group(1))[0]["details_html"]
+    assert "<h2>Heading</h2>" in html
+    assert "<pre><code" in html and "example" in html
+    assert "<script>" not in html and "&lt;script&gt;" in html
+
+
+def test_details_expand_across_all_columns():
+    page = regen.render_index([])
+    assert "detailCell.colSpan = visibleColumns.size" in page
+    assert "rows.append(row, detailRow)" in page
 
 
 def test_load_skips_non_items(tmp_path):

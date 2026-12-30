@@ -183,6 +183,7 @@ dev = [
     "types-ldap3>=2.9",
     "types-pywin32>=306",
     "types-pyasn1>=0.6",
+    "markdown-it-py==4.2.0",
 ]
 
 [project.entry-points."openhound.sources"]

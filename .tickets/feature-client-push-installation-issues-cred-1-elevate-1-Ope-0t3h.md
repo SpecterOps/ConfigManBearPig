@@ -8,6 +8,7 @@ type: feature
 priority: 1
 assignee: Mayyhem
 tags: [sccm, cred-1, elevate-1, client-push, credentials]
+updated: 2026-11-10T03:38:36Z
 ---
 
 # Client Push Installation Issues (CRED-1 / ELEVATE-1)

@@ -7,6 +7,7 @@ created: 2026-07-30T17:12:19Z
 type: task
 priority: 2
 tags: [docs, readme, architecture]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Refresh README.md and ARCHITECTURE.md against current code

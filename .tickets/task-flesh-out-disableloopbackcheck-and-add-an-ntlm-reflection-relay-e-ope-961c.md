@@ -7,6 +7,7 @@ created: 2026-07-23T19:08:05Z
 type: task
 priority: 2
 tags: [sccm, edge, relay, cred]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Flesh out disableLoopbackCheck and add an NTLM-reflection relay edge

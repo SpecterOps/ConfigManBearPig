@@ -7,6 +7,7 @@ created: 2026-07-31T19:37:56Z
 type: bug
 priority: 2
 tags: [preproc, diagnostics, transforms, testing]
+updated: 2026-11-10T17:09:42Z
 ---
 
 # _safe silently swallows BinderException, turning transform bugs into no-ops

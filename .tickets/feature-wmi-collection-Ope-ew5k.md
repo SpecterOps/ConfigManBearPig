@@ -2,12 +2,13 @@
 id: Ope-ew5k
 status: open
 deps: []
-links: [ope-3f2a]
+links: [ope-3f2a, Ope-padv]
 created: 2026-05-28T13:27:40Z
 type: feature
 priority: 2
 assignee: Mayyhem
 tags: [sccm, collection, wmi]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # WMI Collection

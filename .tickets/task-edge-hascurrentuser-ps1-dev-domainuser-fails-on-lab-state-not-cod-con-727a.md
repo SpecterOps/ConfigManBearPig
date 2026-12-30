@@ -7,6 +7,7 @@ created: 2026-08-02T03:15:26Z
 type: task
 priority: 3
 tags: [sccm, integration, fixtures, lab]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # edge-hascurrentuser-ps1-dev-domainuser fails on lab state, not code -- domainuser is not logged on to PS1-DEV

@@ -62,6 +62,34 @@ def test_test_epa_explicit_creds_builds_explicit_auth_and_maps(monkeypatch):
     assert captured["target"] == "ps1-db.mayyhem.com:1433"
 
 
+def test_epa_preserves_measurement_without_sql_login(monkeypatch):
+    from openhound_collector_common.clients.credential_guard import CredentialGuard
+    from openhound_collector_common.clients.operations import ReadControl
+
+    guard = CredentialGuard()
+    control = ReadControl(15)
+
+    def detect(target, auth, **options):
+        assert options["domain_controller"] == "10.10.10.100"
+        assert options["credential_guard"] is guard
+        assert options["read_control"] is control
+        return {**_VERDICT, "unmodifiedSuccess": False}
+
+    monkeypatch.setattr(mssql_epa, "detect_epa", detect)
+    result = mssql_epa.test_epa(
+        target="10.10.11.51",
+        port=1433,
+        domain="mayyhem.com",
+        username="MAYYHEM\\lowpriv",
+        password="unused-test-value",
+        domain_controller="10.10.10.100",
+        credential_guard=guard,
+        read_control=control,
+    )
+    assert result.extended_protection == "Required"
+    assert not guard.is_rejected
+
+
 def test_test_epa_falls_back_to_sspi_when_no_creds(monkeypatch):
     """No creds + SSPI available -> current-user SSPI Auth."""
     captured = {}

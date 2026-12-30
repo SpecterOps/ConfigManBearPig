@@ -2,11 +2,12 @@
 id: con-e455
 status: closed
 deps: []
-links: []
+links: [con-0170, con-6677, con-68c2, con-c522]
 created: 2026-07-31T15:39:33Z
 type: bug
 priority: 2
 tags: [testing, logging, test-isolation]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # install_filter() leaks the log-prefix filter across tests, breaking later log assertions

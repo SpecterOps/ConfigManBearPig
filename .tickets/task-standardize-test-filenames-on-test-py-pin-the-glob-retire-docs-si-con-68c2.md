@@ -2,10 +2,11 @@
 id: con-68c2
 status: in_progress
 deps: []
-links: []
+links: [con-c522, con-e455, ope-8b99]
 created: 2026-07-31T15:03:42Z
 type: task
 priority: 2
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Standardize test filenames on *_test.py, pin the glob, retire docs-site scaffolding -type chore -priority 2 -tags tests,cleanup,naming,docs -description Rename the 33 remaining test_*.py files to the *_test.py suffix convention (30 straight renames + 3 name collisions resolved by topical rename, no test bodies touched), pin python_files = "*_test.py" in pyproject.toml, retire the never-configured docs-site scaffolding (docs/javascript, docs/stylesheets, the zensical dev dependency, two dead pre-commit excludes), and repath the two ARCHITECTURE.md links the renames break plus document the pin in README. Plan: docs/superpowers/plans/2026-07-24-sccm-repo-cleanup.md. Collected-test count is the invariant: 898 before and after.

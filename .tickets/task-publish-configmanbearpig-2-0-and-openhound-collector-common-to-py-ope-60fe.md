@@ -2,11 +2,12 @@
 id: ope-60fe
 status: in_progress
 deps: []
-links: [ope-f1ce, ope-1d06, ope-2419]
+links: [ope-f1ce, ope-1d06, ope-2419, ope-1f49, ope-50cc]
 created: 2026-07-29T18:37:13Z
 type: task
 priority: 1
 tags: [publishing, packaging, sccm]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Publish ConfigManBearPig 2.0 and openhound-collector-common to PyPI

@@ -8,6 +8,7 @@ type: task
 priority: 1
 assignee: cthompson
 tags: [sccm, mssql, convert, packaging]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Emit MSSQL nodes/edges as source_kind=MSSQL payload + zip graph output on --run-all

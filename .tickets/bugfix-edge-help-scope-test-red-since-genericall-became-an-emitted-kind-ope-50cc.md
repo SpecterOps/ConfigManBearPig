@@ -2,11 +2,12 @@
 id: ope-50cc
 status: closed
 deps: []
-links: [ope-2419]
+links: [ope-2419, ope-e191]
 created: 2026-07-29T22:10:40Z
 type: bug
 priority: 3
 tags: [tests, edge-help, sccm]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # edge_help scope test red since GenericAll became an emitted kind

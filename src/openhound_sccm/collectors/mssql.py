@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 from collections.abc import Sequence
 from typing import Any, Iterable
 
+from openhound_collector_common.clients.credential_guard import CredentialsRejectedError
+from openhound_collector_common.clients.operations import ReadControl, ReadStoppedError
 from openhound_collector_common.discovery.sql_server import SqlAddress, parse_sql_spn
 from openhound_collector_common.proxy import active_proxy
 
@@ -190,6 +192,7 @@ def _probe_epa(
             "EPA testing skipped on %s: sign-in details were already rejected", target
         )
         return None, False
+    directory = getattr(ctx, "ad", None)
     try:
         result = test_epa(
             target=target,
@@ -202,9 +205,13 @@ def _probe_epa(
             kerberos_ticket=ctx.kerberos_ticket,
             spns=spns,
             identify_instance=identify_instance,
+            domain_controller=getattr(directory, "dc", None),
+            ldap_port=getattr(directory, "port", None),
+            credential_guard=guard,
+            read_control=ReadControl(15),
         )
         return result, False
-    except EPAPrereqError as error:
+    except (CredentialsRejectedError, EPAPrereqError, ReadStoppedError) as error:
         logger.warning("EPA measurement incomplete for %s:%s: %s", target, port, error)
         return None, True
 

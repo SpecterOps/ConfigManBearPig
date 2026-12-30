@@ -7,6 +7,7 @@ created: 2026-07-15T19:00:01Z
 type: bug
 priority: 1
 tags: [sccm, preproc, mssql, dlt]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # node_mssql_server drops registry-only SQL servers (coalesce port VARCHAR vs INTEGER_LITERAL)

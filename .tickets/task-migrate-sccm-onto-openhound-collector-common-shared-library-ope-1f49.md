@@ -2,11 +2,12 @@
 id: ope-1f49
 status: closed
 deps: []
-links: []
+links: [ope-f651]
 created: 2026-07-13T14:57:26Z
 type: task
 priority: 1
 tags: [migration, shared-lib]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Migrate SCCM onto openhound-collector-common shared library

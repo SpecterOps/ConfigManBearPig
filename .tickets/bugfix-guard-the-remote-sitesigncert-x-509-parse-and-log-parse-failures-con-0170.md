@@ -7,6 +7,7 @@ created: 2026-07-31T15:07:47Z
 type: bug
 priority: 2
 tags: [http, sccm, robustness, logging]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Guard the remote sitesigncert X.509 parse and log parse failures distinctly

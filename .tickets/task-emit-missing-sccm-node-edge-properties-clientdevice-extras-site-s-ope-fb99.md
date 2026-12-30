@@ -7,6 +7,7 @@ created: 2026-07-23T19:20:16Z
 type: task
 priority: 2
 tags: [sccm, graph]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Emit missing SCCM node/edge properties (ClientDevice extras, Site.siteSystemRoles, IsMappedTo.SCCMInfra) to CMBP parity

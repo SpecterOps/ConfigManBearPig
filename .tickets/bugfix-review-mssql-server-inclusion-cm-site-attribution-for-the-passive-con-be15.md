@@ -7,6 +7,7 @@ created: 2026-07-31T18:31:47Z
 type: bug
 priority: 2
 tags: [sccm, mssql, preproc, inference]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Review MSSQL_Server inclusion + CM_<site> attribution for the passive site server

@@ -7,6 +7,7 @@ created: 2026-07-20T18:32:32Z
 type: bug
 priority: 2
 tags: [sccm, possible-client, cmbp-parity, has-client]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Inferred CmRcService clients attached to CAS root instead of a Primary site

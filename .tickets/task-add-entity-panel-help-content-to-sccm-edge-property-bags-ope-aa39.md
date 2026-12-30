@@ -7,6 +7,7 @@ created: 2026-07-15T20:28:47Z
 type: task
 priority: 2
 tags: [sccm, graph, entity-panel, edges]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Add entity-panel help content to SCCM edge property bags

@@ -2,11 +2,12 @@
 id: con-acdd
 status: closed
 deps: []
-links: []
+links: [con-2249, con-6198, con-c509]
 created: 2026-07-31T21:44:56Z
 type: task
 priority: 2
 tags: [testing, integration, shared-lib, diagnostics]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Integration runner conflates 'no such edge' with 'edge rejected by property match'

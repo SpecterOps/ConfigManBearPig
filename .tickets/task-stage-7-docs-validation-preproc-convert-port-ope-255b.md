@@ -8,6 +8,7 @@ type: task
 priority: 1
 assignee: cthompson
 tags: [sccm, docs, validation, stage7, preproc-convert]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Stage 7: Docs + validation (preproc/convert port)

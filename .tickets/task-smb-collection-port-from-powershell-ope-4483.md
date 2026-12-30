@@ -8,6 +8,7 @@ type: task
 priority: 2
 assignee: cthompson
 tags: [sccm, smb, collector, collect]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # SMB Collection (Port from PowerShell)

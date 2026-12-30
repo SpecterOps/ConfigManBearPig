@@ -7,6 +7,7 @@ created: 2026-06-03T20:38:59Z
 type: feature
 priority: 1
 tags: [sccm, ldap, acl, recursion, takeover]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Recursively expand group members of GenericAll holders on System Management container

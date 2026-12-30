@@ -2,11 +2,12 @@
 id: con-401c
 status: closed
 deps: []
-links: []
+links: [con-c522]
 created: 2026-07-31T15:07:47Z
 type: bug
 priority: 1
 tags: [logging, diagnostics, cli]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Collector console log output does not reach redirected stdout

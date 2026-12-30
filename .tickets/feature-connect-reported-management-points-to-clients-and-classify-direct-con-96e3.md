@@ -7,6 +7,7 @@ created: 2026-10-23T23:24:16Z
 type: feature
 priority: 2
 tags: [sccm, graph, management-point, distribution-point, tier-zero, privilege-zones, findings]
+updated: 2026-10-23T23:24:50Z
 ---
 
 # Connect reported management points to clients and classify direct Tier Zero serving infrastructure

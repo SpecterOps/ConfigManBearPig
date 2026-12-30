@@ -9,6 +9,7 @@ priority: 2
 assignee: cthompson
 parent: ope-3d28
 tags: [sccm, mssql, epa, tds, ntlm, relay]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Port MSSQLHound TestEPA network EPA scan into _get_extended_protection_settings

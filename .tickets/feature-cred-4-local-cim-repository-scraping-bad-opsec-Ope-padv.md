@@ -1,13 +1,14 @@
 ---
 id: Ope-padv
 status: open
-deps: [Ope-emhc]
-links: [Ope-gqwo, Ope-o6bh, Ope-t7kv]
+deps: []
+links: [Ope-gqwo, Ope-o6bh, Ope-t7kv, Ope-emhc]
 created: 2026-05-28T13:29:37Z
 type: feature
 priority: 2
 assignee: Mayyhem
 tags: [sccm, cred-4, local, credentials, bad-opsec]
+updated: 2026-12-16T22:26:34Z
 ---
 # CRED-4: Local CIM Repository Scraping (Bad Opsec)
 
@@ -21,3 +22,6 @@ In collectors/local.py: read OBJECTS.DATA raw file. Parse CIM repository binary 
 
 On Windows SCCM client with admin access and --enable-bad-opsec, historical NAA secrets are recovered and emitted as EX_SecretPolicy edges. Operation skipped without --enable-bad-opsec.
 
+
+The owner removed the superseded dependencies from this item on 2026-12-16;
+they remain related items for historical context.

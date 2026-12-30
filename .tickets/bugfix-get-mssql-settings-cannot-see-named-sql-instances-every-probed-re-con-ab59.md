@@ -7,6 +7,7 @@ created: 2026-08-02T01:49:48Z
 type: bug
 priority: 2
 tags: [sccm, registry, mssql, epa]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # get_mssql_settings cannot see named SQL instances -- every probed registry path is default-instance only

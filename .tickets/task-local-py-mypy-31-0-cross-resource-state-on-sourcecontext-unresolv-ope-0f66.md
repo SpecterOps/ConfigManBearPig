@@ -7,6 +7,7 @@ created: 2026-07-01T14:50:27Z
 type: task
 priority: 2
 tags: [sccm, local, typing, tech-debt]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # local.py mypy 31->0: cross-resource state on SourceContext + unresolved-target guards + typed logger

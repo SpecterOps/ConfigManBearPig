@@ -7,6 +7,7 @@ created: 2026-06-29T14:11:52Z
 type: task
 priority: 1
 tags: [mssql, adapter, output, validators]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Stage 8.1: MSSQLHound output adapter (convert -> validator envelope)

@@ -8,6 +8,7 @@ type: task
 priority: 1
 assignee: Mayyhem
 tags: [sccm, preproc, convert, stage3, edges, properties, parity]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Stage 3: Containment + RBAC fan-out + node/edge property parity (preproc/convert port)

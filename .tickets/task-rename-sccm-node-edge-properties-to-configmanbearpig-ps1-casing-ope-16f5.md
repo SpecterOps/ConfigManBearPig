@@ -7,6 +7,7 @@ created: 2026-06-26T14:19:45Z
 type: task
 priority: 1
 tags: [sccm, graph, property-naming]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Rename SCCM node/edge properties to ConfigManBearPig.ps1 casing

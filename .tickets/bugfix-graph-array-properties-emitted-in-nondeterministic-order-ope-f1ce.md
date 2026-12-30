@@ -7,6 +7,7 @@ created: 2026-07-29T19:20:46Z
 type: bug
 priority: 2
 tags: [convert, determinism, sccm]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Graph array properties emitted in nondeterministic order

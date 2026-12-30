@@ -6,6 +6,7 @@ links: []
 created: 2026-07-15T14:36:55Z
 type: bug
 priority: 1
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Fix SCCM_ClientDevice name missing @siteCode suffix

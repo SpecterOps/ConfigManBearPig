@@ -6,6 +6,7 @@ links: []
 created: 2026-07-14T19:09:34Z
 type: bug
 priority: 1
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Fix SCCM_AdminUser displayName/displayname case-collision (breaks OpenGraph ingestion)

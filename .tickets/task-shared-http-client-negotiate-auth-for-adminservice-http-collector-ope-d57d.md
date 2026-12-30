@@ -2,11 +2,12 @@
 id: ope-d57d
 status: closed
 deps: []
-links: []
+links: [ope-9d62, ope-b287]
 created: 2026-06-09T20:43:02Z
 type: task
 priority: 2
 tags: [sccm, http, auth, negotiate, adminservice]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Shared HTTP client (Negotiate auth) for AdminService + HTTP collectors

@@ -2,12 +2,13 @@
 id: ope-a88e
 status: closed
 deps: []
-links: []
+links: [ope-1f0f]
 created: 2026-06-23T17:30:16Z
 type: task
 priority: 1
 assignee: cthompson
 tags: [sccm, preproc, collect, group-resolution, real-data]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Stage 1 hardening: SMS_R_UserGroup group resolution + node_site/node_group/role real-data fixes

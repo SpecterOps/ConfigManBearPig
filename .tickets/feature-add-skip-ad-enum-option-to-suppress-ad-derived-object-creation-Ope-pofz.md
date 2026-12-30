@@ -7,6 +7,7 @@ created: 2026-06-01T15:38:50Z
 type: feature
 priority: 2
 assignee: Mayyhem
+updated: 2026-09-30T20:30:02Z
 ---
 # Add --skip-ad-enum option to suppress AD-derived object creation
 

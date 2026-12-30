@@ -7,6 +7,7 @@ created: 2026-07-29T22:10:01Z
 type: task
 priority: 2
 tags: [bloodhound, cleanup, sccm, packaging]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Remove direct BloodHound CE upload from the published packages

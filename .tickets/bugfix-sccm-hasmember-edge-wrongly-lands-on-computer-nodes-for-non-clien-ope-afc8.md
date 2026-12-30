@@ -6,6 +6,7 @@ links: [ope-90fc]
 created: 2026-07-15T20:47:31Z
 type: bug
 priority: 2
+updated: 2026-09-30T20:30:02Z
 ---
 
 # SCCM_HasMember edge wrongly lands on Computer nodes for non-client collection members

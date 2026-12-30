@@ -2,11 +2,12 @@
 id: con-6677
 status: closed
 deps: []
-links: []
+links: [con-c542]
 created: 2026-07-31T15:07:47Z
 type: bug
 priority: 2
 tags: [testing, integration, cli, lowpriv]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Wire integration harness low-privilege mode to a CLI flag

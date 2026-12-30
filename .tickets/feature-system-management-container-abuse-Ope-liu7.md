@@ -2,12 +2,13 @@
 id: Ope-liu7
 status: in_progress
 deps: []
-links: []
+links: [con-894a, ope-e191]
 created: 2026-05-28T13:30:45Z
 type: feature
 priority: 1
 assignee: Mayyhem
 tags: [sccm, ldap, acl, takeover]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # System Management Container Abuse

@@ -2,10 +2,11 @@
 id: ope-0495
 status: closed
 deps: []
-links: []
+links: [ope-1950, ope-3de2, ope-57cf, ope-6716, ope-86f8, ope-9271, ope-d820, ope-df0e, ope-ec50, Ope-rhzx]
 created: 2026-07-14T19:09:50Z
 type: task
 priority: 1
+updated: 2026-12-16T21:59:40Z
 ---
 
 # SCCM collector vs live CMBP unit-test parity gaps (2026-07-14 comparison)

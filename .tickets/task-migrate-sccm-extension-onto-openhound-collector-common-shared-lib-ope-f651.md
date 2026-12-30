@@ -2,11 +2,12 @@
 id: ope-f651
 status: closed
 deps: []
-links: []
+links: [ope-1f49]
 created: 2026-06-25T19:45:08Z
 type: task
 priority: 3
 tags: [sccm, refactor, shared-lib]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Migrate SCCM extension onto openhound-collector-common shared library

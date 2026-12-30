@@ -6,6 +6,7 @@ links: []
 created: 2026-07-16T18:24:46Z
 type: task
 priority: 2
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Collect summary prints real next-step commands instead of placeholders

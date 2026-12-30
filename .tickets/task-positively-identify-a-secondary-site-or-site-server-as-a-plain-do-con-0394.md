@@ -7,6 +7,7 @@ created: 2026-08-01T18:03:34Z
 type: task
 priority: 2
 tags: [sccm, lowpriv, secondary, discovery]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Positively identify a secondary site or site server as a plain domain user

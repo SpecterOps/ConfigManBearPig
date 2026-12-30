@@ -7,6 +7,7 @@ created: 2026-06-09T14:14:58Z
 type: chore
 priority: 3
 tags: [sccm, docs, readme]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Write OpenHound SCCM collector README.md

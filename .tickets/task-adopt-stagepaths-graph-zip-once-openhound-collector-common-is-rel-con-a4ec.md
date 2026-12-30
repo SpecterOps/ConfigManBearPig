@@ -2,11 +2,12 @@
 id: con-a4ec
 status: closed
 deps: []
-links: []
+links: [con-8a28]
 created: 2026-08-02T01:49:16Z
 type: task
 priority: 3
 tags: [sccm, run-all, shared-lib]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Adopt StagePaths.graph_zip once openhound-collector-common is released

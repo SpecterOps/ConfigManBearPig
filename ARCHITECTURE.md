@@ -631,6 +631,17 @@ settings use config injection; `http_proxy` is passed explicitly after validatio
 
 ## 6. Windows authentication across five protocols
 
+The SCCM SQL phase passes its directory endpoint, read limit and existing
+whole-run credential guard to the shared EPA detector. The detector can obtain
+fresh directory evidence for the selected Windows credentials and compare it
+with a completed SQL reply naming that account. This allows some measurements
+with a valid domain account that lacks SQL catalog access. A generic rejection
+or an interrupted exchange leaves EPA unknown and the phase records the gap.
+The shared library owns the probes and their authentication decisions. SCCM
+continues to use its existing whole-run rule when a sign-in is definitely
+rejected. See [the adapter](src/openhound_sccm/clients/mssql_epa.py) and
+[the SQL phase](src/openhound_sccm/collectors/mssql.py).
+
 **Shared rejected-password recognition, October 29, 2026.** The owner-approved
 common fix makes spacing in `Invalid Credentials` irrelevant to the existing
 known rejected-account stop rule. CMBP's AD subclass inherits this check without
@@ -2497,6 +2508,12 @@ took a separate, manual step outside `openhound collect sccm`.
 ---
 
 ## Changelog
+
+**2026-12-17** — The SQL phase supplies the shared EPA detector with the
+selected directory endpoint, read controls and whole-run sign-in guard.
+Recognized replies paired with fresh directory evidence can measure EPA for
+accounts without SQL catalog access. Interrupted probes save an incomplete
+result.
 
 - **2026-11-17:** Added an anonymous TCP-1433 fallback for unresolved SQL ports,
   with optional identity from the existing EPA login. Only confirmed matches

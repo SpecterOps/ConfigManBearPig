@@ -8,6 +8,7 @@ type: task
 priority: 1
 assignee: cthompson
 tags: [sccm, preproc, convert, stage4]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Stage 4: SameHostAs + LocalAdminRequired + ClientDevice dedup (preproc/convert port)

@@ -2,11 +2,12 @@
 id: ope-b7b2
 status: closed
 deps: []
-links: [ope-272e, ope-4ba1]
+links: [ope-272e, ope-4ba1, ope-d57d]
 created: 2026-06-09T20:50:25Z
 type: task
 priority: 3
 tags: [sccm, auth, pth, ptt, credentials, deferred]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Wire --nt-hash / --ticket into LDAP, SMB, RemoteRegistry, MSSQL auth paths

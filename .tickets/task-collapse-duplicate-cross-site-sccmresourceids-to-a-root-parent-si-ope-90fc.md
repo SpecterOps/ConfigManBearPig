@@ -6,6 +6,7 @@ links: [ope-afc8]
 created: 2026-07-15T20:47:49Z
 type: task
 priority: 3
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Collapse duplicate cross-site SCCMResourceIDs to a root/parent-site-suffixed canonical entry

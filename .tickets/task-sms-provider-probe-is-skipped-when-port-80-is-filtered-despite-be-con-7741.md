@@ -7,6 +7,7 @@ created: 2026-07-31T21:44:29Z
 type: task
 priority: 3
 tags: [sccm, http, lowpriv, collection]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # SMS Provider probe is skipped when port 80 is filtered despite being HTTPS-only

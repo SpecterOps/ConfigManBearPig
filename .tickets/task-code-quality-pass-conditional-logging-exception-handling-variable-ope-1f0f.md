@@ -2,10 +2,11 @@
 id: ope-1f0f
 status: in_progress
 deps: []
-links: [Ope-f3di, Ope-scp1]
+links: [Ope-f3di, Ope-scp1, ope-60fe]
 created: 2026-06-02T15:05:20Z
 type: task
 priority: 2
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Code-Quality Pass: Conditional Logging, Exception Handling, Variable Scope, Linting & Cleanup -type chore -priority 2 -assignee Mayyhem -tags sccm,audit,cleanup,logging,scope,linting,best-practices -description Comprehensive code-quality pass over the entire sccm/sccm tree (collectors, context, source, and the preprocess/convert stages). Supersedes Ope-f3di (logging-branch audit) and Ope-scp1 (variable-scope audit), folding both into one cleanup effort.

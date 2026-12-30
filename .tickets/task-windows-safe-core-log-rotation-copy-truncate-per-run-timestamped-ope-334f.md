@@ -6,6 +6,7 @@ links: []
 created: 2026-06-03T14:26:26Z
 type: task
 priority: 2
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Windows-safe core log rotation: copy+truncate + per-run timestamped openhound.log --type task --priority 2 --description OpenHound core attaches a TimedRotatingFileHandler (when=midnight) to BOTH the root and dlt loggers, each on the same openhound.log (openhound/core/logging.py). First record after midnight fires a rollover whose os.rename() fails on Windows with WinError 32 because the sibling handler still holds the file open -- so daily rotation has never worked on Windows. Core is off-limits per CLAUDE.md. Fix lives in sccm/sccm main.py startup: locate core's two RotatingFileHandler instances, repoint each to a per-run timestamped file, and replace doRollover with a Windows-safe copy+truncate. Windows-only; POSIX unchanged.

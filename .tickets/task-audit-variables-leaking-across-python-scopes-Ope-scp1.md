@@ -8,6 +8,7 @@ type: task
 priority: 2
 assignee: Mayyhem
 tags: [sccm, audit, python, scope]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Audit Variables Leaking Across Python Scopes

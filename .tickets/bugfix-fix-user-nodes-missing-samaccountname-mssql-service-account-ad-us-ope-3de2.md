@@ -6,6 +6,7 @@ links: []
 created: 2026-07-14T21:06:40Z
 type: bug
 priority: 1
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Fix User nodes missing samAccountName (MSSQL service-account + AD-user endpoint resolution)

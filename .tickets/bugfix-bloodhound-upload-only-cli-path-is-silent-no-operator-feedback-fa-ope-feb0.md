@@ -2,11 +2,12 @@
 id: ope-feb0
 status: closed
 deps: []
-links: [ope-8c44]
+links: [ope-8c44, ope-2419]
 created: 2026-07-28T17:42:09Z
 type: bug
 priority: 2
 tags: [sccm, bloodhound, upload, cli, observability]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # BloodHound upload-only CLI path is silent (no operator feedback; failed upload still exits 0)

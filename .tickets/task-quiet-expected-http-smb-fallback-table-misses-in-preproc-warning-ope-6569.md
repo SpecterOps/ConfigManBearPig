@@ -7,6 +7,7 @@ created: 2026-07-23T19:58:53Z
 type: task
 priority: 2
 tags: [sccm, logging, preproc]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Quiet expected http_/smb_ fallback-table misses in preproc (WARNING->DEBUG when a privileged transport ran)

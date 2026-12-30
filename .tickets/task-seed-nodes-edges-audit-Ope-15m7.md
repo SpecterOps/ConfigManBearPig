@@ -2,12 +2,13 @@
 id: Ope-15m7
 status: closed
 deps: []
-links: []
+links: [ope-d820]
 created: 2026-05-28T13:31:54Z
 type: task
 priority: 1
 assignee: Mayyhem
 tags: [sccm, graph, audit]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Seed Nodes / Edges Audit

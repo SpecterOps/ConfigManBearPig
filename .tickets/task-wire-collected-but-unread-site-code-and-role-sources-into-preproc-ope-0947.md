@@ -2,11 +2,12 @@
 id: ope-0947
 status: closed
 deps: []
-links: [ope-6b93]
+links: [ope-6b93, ope-961c, ope-e10b]
 created: 2026-07-27T17:32:14Z
 type: task
 priority: 2
 tags: [sccm, lowpriv, preprocess, collection]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Wire collected-but-unread site-code and role sources into preprocess (site_hierarchy D5 + node_computer orphaned roles)

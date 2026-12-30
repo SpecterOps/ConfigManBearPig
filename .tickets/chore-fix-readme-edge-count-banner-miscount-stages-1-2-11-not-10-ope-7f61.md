@@ -7,6 +7,7 @@ created: 2026-06-29T15:57:27Z
 type: chore
 priority: 2
 tags: [sccm, docs, readme]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Fix README edge-count banner miscount (Stages 1-2 = 11, not 10)

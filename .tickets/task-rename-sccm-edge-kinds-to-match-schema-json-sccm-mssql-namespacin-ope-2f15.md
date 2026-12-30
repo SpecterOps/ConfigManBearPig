@@ -7,6 +7,7 @@ created: 2026-07-22T16:05:01Z
 type: task
 priority: 2
 tags: [sccm, edge, schema]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Rename SCCM edge kinds to match schema.json (SCCM_/MSSQL_ namespacing)

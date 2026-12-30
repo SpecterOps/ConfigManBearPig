@@ -7,6 +7,7 @@ created: 2026-07-23T19:20:16Z
 type: task
 priority: 2
 tags: [sccm, graph, ldap, ad-parity]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Populate all AD node properties (Computer/User/Group) to CMBP parity instead of relying on SharpHound

@@ -4,7 +4,7 @@ status: in_progress
 deps: []
 links: []
 created: 2026-12-16T20:48:45Z
-updated: 2026-12-16T21:13:55Z
+updated: 2026-12-17T02:34:27Z
 type: task
 priority: 1
 tags: [workflow, work-items, documentation]
@@ -53,3 +53,21 @@ not merely nested list indentation. Show branch connectors for each level.
 
 The first tree styling did not apply because the generated list lacked its CSS
 class. Add the class and show the current item as the root above its branches.
+
+The owner requested that expanded details span the full table width and render
+Markdown, including headings and code blocks, rather than showing raw text.
+
+Full-width details and Markdown rendering were implemented using the pinned
+MIT-licensed markdown-it-py development dependency; browser verification is
+still needed. See docs/changes/2026-12-16-work-item-page.md.
+
+The owner requires clickable links whenever responses mention documents,
+including links to each work item that was created or updated. The workflow
+instructions now state this explicitly.
+
+The owner requested resizable columns, column visibility controls, searching
+item details, removing tags from the page and new items, and asking before
+closing an item. The work-item workflow instructions have been updated.
+
+The owner requested that main-search results automatically expand details and
+highlight matching text while retaining Markdown formatting and links.

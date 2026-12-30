@@ -7,6 +7,7 @@ created: 2026-07-24T14:14:47Z
 type: task
 priority: 3
 tags: [sccm, clientdevice, lowpriv, collection]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Local-only/low-priv collector host gets no SCCM_ClientDevice node (CMBP builds it via Local Upsert-Node)

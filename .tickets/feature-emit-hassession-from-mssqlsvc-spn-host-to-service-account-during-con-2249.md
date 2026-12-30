@@ -2,11 +2,12 @@
 id: con-2249
 status: closed
 deps: []
-links: []
+links: [con-c509]
 created: 2026-07-31T18:32:21Z
 type: feature
 priority: 2
 tags: [sccm, ldap, mssql, lowpriv, edges]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Emit HasSession from MSSQLSvc SPN host to service account during low-priv LDAP

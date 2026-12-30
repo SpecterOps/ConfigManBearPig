@@ -2,12 +2,13 @@
 id: ope-272e
 status: closed
 deps: []
-links: [ope-b7b2]
+links: [ope-b7b2, ope-c8cc]
 created: 2026-06-08T20:57:57Z
 type: task
 priority: 3
 assignee: cthompson
 tags: [sccm, ldap, pth, placeholder]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # LDAP pass-the-hash (--nt-hash) support — placeholder

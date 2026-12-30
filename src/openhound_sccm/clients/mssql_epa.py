@@ -19,6 +19,7 @@ The "Allowed/Required" verdict under SSPI (Windows always sends the AV pairs, so
 Allowed and Required are indistinguishable) is surfaced verbatim, exactly as the
 shared detector reports it (memory: feedback_epa_uncertainty_label).
 """
+
 from __future__ import annotations
 
 import logging
@@ -27,6 +28,8 @@ from dataclasses import dataclass
 from typing import Optional
 
 from openhound_collector_common.clients.auth import split_user_domain
+from openhound_collector_common.clients.credential_guard import CredentialGuard
+from openhound_collector_common.clients.operations import ReadControl
 from openhound_collector_common.discovery.sql_server import parse_sql_spn
 from openhound_collector_common.clients.mssql import (
     Auth,
@@ -73,13 +76,18 @@ def _select_mssql_spn(spns: Optional[list], host: str, port: int) -> str:
         try:
             address = parse_sql_spn(spn)
         except ValueError:
-            logger.warning("Ignoring an invalid SQL registration during EPA binding selection")
+            logger.warning(
+                "Ignoring an invalid SQL registration during EPA binding selection"
+            )
             continue
-        if address is not None and address.host.casefold() == host.casefold() and address.port == port:
+        if (
+            address is not None
+            and address.host.casefold() == host.casefold()
+            and address.port == port
+        ):
             return spn
         # A different instance or non-TCP registration cannot bind this TCP probe.
     return f"MSSQLSvc/{host}:{port}"
-
 
 
 def test_epa(
@@ -94,6 +102,10 @@ def test_epa(
     kerberos_ticket: Optional[str] = None,
     spns: Optional[list] = None,
     identify_instance: bool = False,
+    domain_controller: str | None = None,
+    ldap_port: int | None = None,
+    credential_guard: CredentialGuard | None = None,
+    read_control: ReadControl | None = None,
 ) -> Optional[EPAResult]:
     """Determine EPA enforcement for one SQL Server via the shared detector.
 
@@ -110,10 +122,23 @@ def test_epa(
 
     if username and (password or nt_hash):
         auth_domain, sam = split_user_domain(username, domain)
-        logger.info("EPA testing %s via explicit credentials for %s\\%s", target, auth_domain, sam)
-        auth = Auth(username=sam, password=password, nt_hash=nt_hash, domain=auth_domain, spn=spn)
+        logger.info(
+            "EPA testing %s via explicit credentials for %s\\%s",
+            target,
+            auth_domain,
+            sam,
+        )
+        auth = Auth(
+            username=sam,
+            password=password,
+            nt_hash=nt_hash,
+            domain=auth_domain,
+            spn=spn,
+        )
     elif _sspi_available():
-        logger.info("EPA testing %s via current-user SSPI (NTLM) integrated auth", target)
+        logger.info(
+            "EPA testing %s via current-user SSPI (NTLM) integrated auth", target
+        )
         auth = Auth(use_sspi=True, domain=domain, spn=spn)
     elif kerberos_ticket:
         # Pass-the-ticket cannot drive EPA detection: the probe tells Allowed from
@@ -130,10 +155,27 @@ def test_epa(
         )
         return None
     else:
-        logger.warning("EPA testing %s skipped: no credentials and SSPI unavailable", target)
+        logger.warning(
+            "EPA testing %s skipped: no credentials and SSPI unavailable", target
+        )
         return None
 
-    if identify_instance:
+    if (
+        domain_controller is not None
+        or credential_guard is not None
+        or read_control is not None
+    ):
+        verdict = detect_epa(
+            f"{target}:{port}",
+            auth,
+            identify_instance=identify_instance,
+            credential_guard=credential_guard,
+            read_control=read_control,
+            domain_controller=domain_controller,
+            validation_domain=domain,
+            ldap_port=ldap_port,
+        )
+    elif identify_instance:
         verdict = detect_epa(f"{target}:{port}", auth, identify_instance=True)
     else:
         # Ordinary endpoint measurements do not need an identity query.

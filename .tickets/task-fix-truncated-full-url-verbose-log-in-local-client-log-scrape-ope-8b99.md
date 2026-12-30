@@ -2,10 +2,11 @@
 id: ope-8b99
 status: closed
 deps: []
-links: []
+links: [con-68c2]
 created: 2026-07-24T17:56:29Z
 type: task
 priority: 2
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Fix truncated full-URL verbose log in local client-log scrape

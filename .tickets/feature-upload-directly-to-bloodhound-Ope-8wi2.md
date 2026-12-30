@@ -2,12 +2,13 @@
 id: Ope-8wi2
 status: closed
 deps: []
-links: [ope-8c44]
+links: [ope-8c44, ope-2419]
 created: 2026-05-28T13:31:15Z
 type: feature
 priority: 2
 assignee: Mayyhem
 tags: [sccm, bloodhound, output]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Upload Directly to BloodHound

@@ -137,20 +137,30 @@ Whenever the owner asks for something new or a change, review existing work
 items for the same request before creating another. Update the existing item
 when it covers the request; if it is unclear whether to update an item or create
 one, ask the owner. Create or update item files directly in `.tickets/`.
-Use a descriptive filename such as `feature-ldap-auth.md` for new items;
-when renaming an existing item, keep its original item number in the filename.
-Tell the owner which items were created or updated in the
-response, and continue the requested work without waiting for acknowledgement of
+For a new item, take its number from `.tickets/_NEXT-ITEM-NUMBER`, starting at
+0. Use that number as the item's `id` and as the beginning of its filename,
+followed by at most four descriptive words separated by hyphens, for example
+`0-review-ldap-auth.md`. After creating the item, increase the number in that
+file by one. Never reuse a number, even if an item is removed. When renaming an
+existing item, keep its original item number in the filename.
+Tell the owner which items were created or updated in the response, linking each
+item to its file using a clickable Markdown link. Whenever a response refers to
+any document, including a work item, plan, or change note, link directly to that
+document. Continue the requested work without waiting for acknowledgement of
 the item changes. Default new items to priority 2 (Normal) unless the owner
 specifies another priority. Set `created` and `updated` to the current UTC date
 and time when creating an item; update `updated` whenever its contents change.
 Leave an unknown historical update time empty rather than guessing it.
 Include a clear title, problem or idea, desired outcome, and relevant findings or
 open questions. Capturing work does not itself approve implementation. Preserve
-existing item IDs and links. Update status when requested or when completed work
-clearly resolves the item.
+existing item IDs and links. Do not add tags to new items. When work appears
+complete, ask the owner whether to close the item; do not close it until the
+owner agrees. Update status when the owner requests it.
 
 Open `.tickets/_WORK-ITEMS.html` in a browser to search, sort and filter items.
+Select an item's **Show details** button to expand its Markdown-formatted text
+across the table. The generator uses `markdown-it-py`, a development dependency;
+raw HTML in item text is escaped.
 The owner authorizes agents to start a local web server for this page when one
 is not already running. Bind it to loopback, serve only `.tickets/`, reuse a
 working server where possible, and tell the owner its address and how to stop it.
@@ -160,8 +170,8 @@ The item files are the source of truth. After any item change, regenerate and
 check the page:
 
 ```powershell
-uv run --no-sync python dev/regen_ticket_index.py
-uv run --no-sync python dev/regen_ticket_index.py --check
+uv run --no-sync --with markdown-it-py==4.2.0 python dev/regen_ticket_index.py
+uv run --no-sync --with markdown-it-py==4.2.0 python dev/regen_ticket_index.py --check
 ```
 
 Never edit the generated page by hand. Keep item files directly in `.tickets/`.

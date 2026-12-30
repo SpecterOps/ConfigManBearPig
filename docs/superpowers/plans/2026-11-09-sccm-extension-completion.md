@@ -154,8 +154,8 @@ records the agreed execution names, traversal assumptions, role modification and
 delegation semantics, group combinations, and verified Windows-principal entry
 into SCCM_AdminScope. Built-in and custom grants use the same explicit actions
 from calculated AdminScope results. The seven role-named attack shortcuts are
-replaced, while SCCM_AllPermissions retains its distinct already-held meaning.
-Use SCCM_AllPermissions to summarize verified unrestricted administration at
+replaced, while SCCM_HasFullControl retains its distinct already-held meaning.
+Use SCCM_HasFullControl to summarize verified unrestricted administration at
 the affected sites. Omit individual methods supported only by that broad grant,
 retain their checked evidence, and keep independently granted restricted routes
 that would survive its removal. Restricted Full Administrator assignments do not
@@ -168,9 +168,11 @@ rechecking execution after the change instead of assuming the current setting
 limits achievable rights.
 The selected Deploy/HijackDeployed names cover applications, baselines, classic
 packages and task sequences. Run Scripts uses the selected SCCM_RunScript and
-separate non-traversable SCCM_RunScriptWithApproval names; the latter's exact
-eligibility remains under clarification. The status-filter name is pending. The
-design's
+separate non-traversable SCCM_RunScriptWithApproval names. The latter requires
+chosen-code control and execution rights, with another approver's approval as the
+only missing step; Run-only fixed-script access is excluded from both kinds.
+SCCM_RunStatusFilter is selected for execution on the actual executing
+site-server Computer, without requiring an SCCM client. The design's
 [execution coverage review](../../proposals/2026-12-08-permission-edge-review.md#coverage-of-deployment-and-other-execution-methods)
 also identifies unassessed console-extension, third-party-update and other
 surfaces; those follow-up candidates are not newly approved collector features.
@@ -179,17 +181,141 @@ The owner requested that follow-up work be captured in
 The active review now has separate definitions for the selected
 [SCCM_RunScript](../../edges/SCCM_RunScript.md) and
 [SCCM_RunScriptWithApproval](../../edges/SCCM_RunScriptWithApproval.md), plus the
-proposed [SCCM_RunStatusFilter](../../edges/SCCM_RunStatusFilter.md).
-Remaining eligibility, source-read, evidence and schema checks still need review.
+selected [SCCM_RunStatusFilter](../../edges/SCCM_RunStatusFilter.md).
+Remaining route verification, source-read, evidence and schema checks still need review.
+The selected [SCCM_DeployApplication](../../edges/SCCM_DeployApplication.md),
+[SCCM_DeployBaseline](../../edges/SCCM_DeployBaseline.md),
+[SCCM_DeployPackage](../../edges/SCCM_DeployPackage.md) and
+[SCCM_DeployTaskSequence](../../edges/SCCM_DeployTaskSequence.md) definitions
+retain proven chosen-code deployment authority to a confirmed empty device
+collection when each method's own requirements pass. State no current device
+targets in the panel. Require
+a successful complete membership read, infer no future member, and recalculate
+coverage when membership changes. Failed or incomplete reads do not confirm
+emptiness. This does not waive any HijackDeployed scheduled future-run requirement.
+The owner also requested preserving the [four collection coverage diagrams](../../proposals/2026-12-08-permission-edge-review.md#four-collection-coverage-diagrams-retained-for-implementation)
+as implementation and validation cases:
+
+| Case | Required result |
+|---|---|
+| Client1 has a future package run; Client2 completed and will not rerun | Individual Client1 hijack only for this route; no whole-Servers shortcut. |
+| Alice's complete authority covers Pilot Servers, a smaller real collection | Summarize Pilot Servers; do not broaden to Servers or duplicate the same route with individual action edges. |
+| Membership read is incomplete, but Client1's full route is independently verified | Retain that individual route, withhold unsupported collection coverage and report the collection evidence gap. |
+| Membership is complete but Client2's future run is unknown | Retain verified Client1 hijack; mark Client2 execution unknown rather than confirmed absent. |
+
+Also check the normal complete-collection case: reuse collection membership,
+with one action edge instead of repeated individual action edges for the same
+route. Assess changes the actor can make before treating current settings as
+blocking conditions. Temporary offline status alone does not establish a failed
+execution route. Preserve the difference between confirmed absence and unknown
+evidence across independent snapshots. These are planned checks, not reported
+integration results; no code or schema changes are authorized by the diagrams.
+
+The owner-authorized [role-modification package study](../../research/2026-12-17-role-modification-deploy-versus-hijack.md)
+now supplies a concrete expected outcome: an actor assigned an empty collection
+can acquire object modification through its editable role and hijack an existing
+package deployed elsewhere, while the target collection blocks a new deployment
+and self-assignment expansion. The same native deployment succeeds when that
+collection is assigned. Preserve separate Deploy/Hijack route checks when
+combining names. Include the recorded unchanged-assignment refresh step and
+policy-acceleration limitation in the evidence; do not treat the initial stale
+control denials as valid boundary tests. Other workloads and exact names remain
+under review; this does not authorize collector or schema edits.
+
+The owner selected SCCM_SecurityScope nodes for readable Composition and visible
+remediation points. Keep their supporting scope relationships non-traversable
+and preserve each grant's role/scope/collection pairing and independent routes.
+Layout B is selected: SCCM_RoleAssignment contains each source grant's role,
+collections and security scopes; SCCM_AdminScope represents effective permissions
+calculated from applicable SCCM_AdminUser records, including group-backed records.
+The [effective-access edge reference](../../edges/SCCM_HasEffectiveAccess.md)
+and action-edge documents capture the distinction in their Composition diagrams.
+SCCM_HasAssignment links each administrator record to its grants; SCCM_Contains
+links each grant to its role, collections and security scopes. Both are
+non-traversable. Source assignment identity/grouping and schema remain under
+review in the [design](../../proposals/2026-12-08-permission-edge-review.md#selected-role-assignment-nodes).
+Share an AdminScope only when the actors' complete calculated results match,
+including actions, targets, execution rights, timing and material conditions.
+Keep informational claims actor-correct and source proofs separate; do not share
+only an overlapping subset of otherwise different complete results. See the
+[effective-access sharing case](../../edges/SCCM_HasEffectiveAccess.md#case-actors-share-an-identical-complete-result).
+When a complete observation establishes changed permissions, recalculate the
+actor's complete result, omit the unsupported entry from this run and reuse a matching result
+or create a separate AdminScope. Other actors retain the original result only
+while independently qualified. Do not change shared capabilities for one actor
+without checking all attached actors. Failed or incomplete reads do not confirm
+revocation. See the [changed-permission case](../../edges/SCCM_HasEffectiveAccess.md#case-an-actors-permissions-change-after-sharing).
+Verify reproducible result IDs and current-run output. BloodHound reconciliation is outside collector scope.
+The owner selected a [distinct summary for unrestricted authority obtainable by role editing](../../proposals/2026-12-08-permission-edge-review.md#selected-summary-for-unrestricted-administration-obtained-through-role-editing).
+Require an actually sufficient permitted role-operation edit and unrestricted
+operations, with the needed object-scope and collection boundaries already
+assigned for each summarized site. The summary does not bundle expansion of
+administrator assignments. Verify any separate grant/change and its permitted
+boundaries instead of assuming role editing supplies it. Preserve the
+required edit; ordinary already-held HasFullControl is a different claim.
+Suppress only individual role-edit execution edges supported solely by the
+same broad proof, keeping complete method evidence and independently supported
+narrow routes. Informational approval-dependent claims retain their own
+eligibility. Check broad-only, narrow-only, independent alternatives, incomplete
+proof, restricted roles named Full Administrator and new snapshots after changes.
+The owner selected [clearer names across these related meanings](../../proposals/2026-12-08-permission-edge-review.md#naming-review-held-administration-grants-and-role-permission-edits).
+The selected names are SCCM_HasFullControl, SCCM_AssignFullControl and
+SCCM_ModifyRoleToFullControl. Source fields, panels, traversal and schema remain
+pending; current code still uses SCCM_AllPermissions and
+SCCM_AssignAllPermissions until implementation is separately approved.
+The [three references and five endpoint combinations](../../proposals/2026-12-08-permission-edge-review.md#naming-review-held-administration-grants-and-role-permission-edits)
+cover AdminScope-to-Site paths and the independent Provider Computer and site
+MSSQL_Database assignment routes. Preserve their own coverage/confidence and do
+not duplicate direct principal-to-Site RBAC paths.
+
+The owner selected [SCCM_AssignRoleAndDeploy](../../edges/SCCM_AssignRoleAndDeploy.md)
+for complete deployment obtainable through native Administrative Users Add or
+Modify and a permitted existing-role assignment to an identity the actor can use.
+Keep Add/new-entry and Modify/existing-record proofs separate, including actual
+grant boundaries, recipient control, chosen code, deployment and execution
+conditions. This is neither a role-definition edit nor necessarily unrestricted
+FullControl. Show current delegation grants in Composition and keep proposed
+future assignments as evidence, not already-existing graph relationships.
+The saved narrow-grant tests do not prove the exact downstream deployment
+sequence; require complete live/evidence checks before implementation. The [additional assignment consequences](../../proposals/2026-12-08-permission-edge-review.md#restricted-administrator-assignment-changes-and-execution)
+cover verified hijack, script execution, status-filter execution and the
+non-traversable script case with external approval still missing.
+
+The first release evaluates each consequence through one permission-changing
+action from verified current authority, either a role edit or an administrator
+assignment change. Reconnection and unchanged-assignment refreshes can remain
+part of the proof. Routes requiring both changes are deferred to the
+[combined-routes work item](../../../.tickets/3-combined-role-assignment-routes.md).
+
+Test an incomplete deployment-history read with a separate, fully verified
+DeployApplication route. Retain deployment and report unknown hijack coverage.
+Also test failure of a required deployment read and confirmed absence after a
+complete read so the graph can distinguish those outcomes. See the [incomplete-read rule](../../proposals/2026-12-08-permission-edge-review.md#unknown-conditions-and-accepted-assumptions).
+
+Composition shows every independently verified execution route on the selected
+edge. Group alternative complete grant proofs within each route. Verify that
+shared nodes remain attributable and that each independent snapshot shows
+which routes survive a grant removal. See the [Payroll and Inventory case](../../proposals/2026-12-08-permission-edge-review.md#evidence-that-stays-paired).
+
+Retain SCCM_HasPrimaryUser, SCCM_HasCurrentUser and SCCM_HasADLastLogonUser as
+traversable client-to-user edges. In Composition, distinguish reported current
+sign-in, affinity and historical discovery. Verify that a qualifying path to
+the device establishes sufficient host control for the credential or session
+consequence. Keep the direct SCCM user-targeted execution checks separate.
+See the [selected user-association rule](../../proposals/2026-12-08-permission-edge-review.md#windows-identity-and-supporting-relationships).
+
+Each collector run emits a point-in-time assessment using evidence collected
+for that run. Verify changing permissions by comparing independent run outputs.
+BloodHound import, reconciliation and history are outside this collector plan.
+
 The principal enters through SCCM_HasEffectiveAccess,
 not through a required SCCM_AdminUser hop. Retain built-in remediation meaning through the same
-complete permission calculation used for custom roles. The latest instruction
-treats RBAC relationships and collections as a fresh design; old access rules
-are not a separate behavior to maintain. Keep the
-SCCM records and mappings as evidence; replace the old access-edge origins
+complete permission calculation used for custom roles. The new design covers
+the graph's permission relationships and its use of device and user collections.
+Keep the SCCM records and mappings as evidence; replace the old access-edge origins
 rather than retaining duplicate copies. The design explains each decision,
 considered alternatives, affected queries/findings/panels, and required evidence.
-`SCCM_ModifySecurityRole` remains informational and non-traversable; calculate
+`SCCM_ModifyRole` remains informational and non-traversable; calculate
 usable execution/delegation gained through role changes as calculated access paths,
 with the required change and its supporting assignments explained on that route.
 The selected design requires one AdminScope-only permission output, with no
@@ -207,8 +333,20 @@ at SCCM_ClientDevice, using SameHostAs where an AD match exists. Keep the assume
 possible local escalation and explain initial user rights. SYSTEM client execution
 ends at SCCM_ClientDevice, using SameHostAs where AD correlation exists. Keep
 qualifying conditional user paths with --disable-possible-edges. Role-edit
-prerequisites may be named in a combined-action edge from AdminScope; exact
-combined-action names need review. Other execution prerequisites still apply. New calculations,
+prerequisites use the selected SCCM_ModifyRoleAndDeploy,
+SCCM_ModifyRoleAndHijack, SCCM_ModifyRoleAndRunScript and
+SCCM_ModifyRoleAndRunStatusFilter consequences from AdminScope. The first two
+group workload families with at least one complete verified mechanism; the
+latter two preserve script-approval and site-execution distinctions. Retain
+SCCM_ModifyRole as non-traversable evidence. Also retain
+[SCCM_ModifyRoleAndRunScriptWithApproval](../../edges/SCCM_ModifyRoleAndRunScriptWithApproval.md)
+as non-traversable information when a verified edit supplies chosen-code control
+and execution rights but another person's approval remains missing. Require all
+other actor-controlled steps, preserve the edit prerequisite, and do not create
+an execution path through collection membership. The selected
+[consequence references](../../proposals/2026-12-08-permission-edge-review.md#selected-role-modification-consequences)
+include paths, full Composition, alternatives and evidence limits. No
+intermediate post-edit result node is selected. Other execution prerequisites still apply. New calculations,
 sharing details, final properties and schema changes still need their review.
 Follow the required [edge documentation standard](../../../.agents/standards/edge-documentation.md).
 
@@ -244,6 +382,14 @@ the owner's request because the existing `edges/` drafts cover the findings work
 There is no separate `findings.json` deliverable.
 
 ## Order of work and acceptance
+
+For permission-edge implementation, keep the existing collection order and
+which phases run at the same time, including LDAP, DNS, HTTP, and every other
+collection phase. Ask the owner and wait for explicit approval before changing
+the order or concurrency, removing a collection step or anything it collects
+or does, or significantly changing what a step does or when it runs. Explain
+the proposed change and why it is needed before making it. See the
+[proposal's collection approval rule](../../proposals/2026-11-20-sccm-permission-edges.md#approval-required-for-collection-changes).
 
 1. Review the shared proposal and resolve the exact graph/permission designs
    before edits that require those decisions. Confirm `bhe-extensions` ownership

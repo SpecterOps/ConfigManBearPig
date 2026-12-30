@@ -8,6 +8,7 @@ type: chore
 priority: 3
 assignee: Mayyhem
 tags: [sccm, logging, observability]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Logging Audit: Ensure All Conditional Branches Have Appropriate Log Messages

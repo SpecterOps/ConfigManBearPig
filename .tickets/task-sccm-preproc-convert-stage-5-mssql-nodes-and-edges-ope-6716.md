@@ -7,6 +7,7 @@ created: 2026-06-29T19:54:17Z
 type: task
 priority: 1
 tags: [sccm, stage5, mssql, preproc, convert]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # SCCM preproc/convert Stage 5 - MSSQL nodes and edges

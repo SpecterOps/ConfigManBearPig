@@ -1,0 +1,1000 @@
+﻿{
+    "runTag":  "CMBP-PERM-d4efc51b",
+    "workload":  "Package",
+    "startedUTC":  "2026-12-17T23:23:53.6988231Z",
+    "cases":  [
+                  {
+                      "boundary":  "outside",
+                      "beforeEditAccepted":  false,
+                      "roleEditAccepted":  true,
+                      "deploymentAccepted":  false,
+                      "codeEditAccepted":  false,
+                      "verifiedSystemExecution":  false,
+                      "observerPolicyRefreshes":  0,
+                      "actor":  "MAYYHEM\\cprd4efc51b0001",
+                      "role":  "PS100106",
+                      "assignedCollection":  "PS1000B9",
+                      "initialOperations":  [
+                                                {
+                                                    "ObjectTypeID":  27,
+                                                    "GrantedOperations":  3
+                                                }
+                                            ],
+                      "markerPath":  "C:\\Windows\\Temp\\cmbp-c31dd0ba5d26489b.txt",
+                      "markerNonce":  "c31dd0ba5d26489bb961d3c203ffefde",
+                      "beforeEditError":  {
+                                              "providerErrorCode":  1112017920,
+                                              "message":  "Generic failure ",
+                                              "code":  "Failed",
+                                              "providerDescription":  "User \"mayyhem\\cprd4efc51b0001\" has no modify permissions for PackageID : PS100034",
+                                              "type":  "System.Management.ManagementException"
+                                          },
+                      "savedOperations":  [
+                                              {
+                                                  "ObjectTypeID":  1,
+                                                  "GrantedOperations":  4294967039
+                                              },
+                                              {
+                                                  "ObjectTypeID":  2,
+                                                  "GrantedOperations":  805446679
+                                              },
+                                              {
+                                                  "ObjectTypeID":  4,
+                                                  "GrantedOperations":  805307397
+                                              },
+                                              {
+                                                  "ObjectTypeID":  6,
+                                                  "GrantedOperations":  813515799
+                                              },
+                                              {
+                                                  "ObjectTypeID":  7,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  9,
+                                                  "GrantedOperations":  805446679
+                                              },
+                                              {
+                                                  "ObjectTypeID":  11,
+                                                  "GrantedOperations":  805708823
+                                              },
+                                              {
+                                                  "ObjectTypeID":  14,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  15,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  16,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  17,
+                                                  "GrantedOperations":  813835269
+                                              },
+                                              {
+                                                  "ObjectTypeID":  18,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  19,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  20,
+                                                  "GrantedOperations":  808592407
+                                              },
+                                              {
+                                                  "ObjectTypeID":  21,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  22,
+                                                  "GrantedOperations":  805307415
+                                              },
+                                              {
+                                                  "ObjectTypeID":  23,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  24,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  25,
+                                                  "GrantedOperations":  805446663
+                                              },
+                                              {
+                                                  "ObjectTypeID":  26,
+                                                  "GrantedOperations":  201326594
+                                              },
+                                              {
+                                                  "ObjectTypeID":  27,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  28,
+                                                  "GrantedOperations":  805307399
+                                              },
+                                              {
+                                                  "ObjectTypeID":  29,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  30,
+                                                  "GrantedOperations":  805307399
+                                              },
+                                              {
+                                                  "ObjectTypeID":  31,
+                                                  "GrantedOperations":  805448727
+                                              },
+                                              {
+                                                  "ObjectTypeID":  32,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  33,
+                                                  "GrantedOperations":  805307399
+                                              },
+                                              {
+                                                  "ObjectTypeID":  34,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  36,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  37,
+                                                  "GrantedOperations":  805708807
+                                              },
+                                              {
+                                                  "ObjectTypeID":  38,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  40,
+                                                  "GrantedOperations":  4195335
+                                              },
+                                              {
+                                                  "ObjectTypeID":  41,
+                                                  "GrantedOperations":  809501719
+                                              },
+                                              {
+                                                  "ObjectTypeID":  42,
+                                                  "GrantedOperations":  25
+                                              },
+                                              {
+                                                  "ObjectTypeID":  43,
+                                                  "GrantedOperations":  1049631
+                                              },
+                                              {
+                                                  "ObjectTypeID":  44,
+                                                  "GrantedOperations":  805307399
+                                              },
+                                              {
+                                                  "ObjectTypeID":  45,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  46,
+                                                  "GrantedOperations":  1049623
+                                              },
+                                              {
+                                                  "ObjectTypeID":  47,
+                                                  "GrantedOperations":  807666711
+                                              },
+                                              {
+                                                  "ObjectTypeID":  48,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  49,
+                                                  "GrantedOperations":  269484033
+                                              },
+                                              {
+                                                  "ObjectTypeID":  50,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  52,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  53,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  54,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  55,
+                                                  "GrantedOperations":  805307399
+                                              },
+                                              {
+                                                  "ObjectTypeID":  56,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  57,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  58,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  59,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  60,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  61,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  62,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  63,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  64,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  65,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  66,
+                                                  "GrantedOperations":  268435457
+                                              },
+                                              {
+                                                  "ObjectTypeID":  67,
+                                                  "GrantedOperations":  268435457
+                                              },
+                                              {
+                                                  "ObjectTypeID":  68,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  69,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  70,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  71,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  73,
+                                                  "GrantedOperations":  810550295
+                                              },
+                                              {
+                                                  "ObjectTypeID":  74,
+                                                  "GrantedOperations":  1049623
+                                              },
+                                              {
+                                                  "ObjectTypeID":  75,
+                                                  "GrantedOperations":  268436503
+                                              },
+                                              {
+                                                  "ObjectTypeID":  77,
+                                                  "GrantedOperations":  1
+                                              },
+                                              {
+                                                  "ObjectTypeID":  78,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  79,
+                                                  "GrantedOperations":  269485063
+                                              },
+                                              {
+                                                  "ObjectTypeID":  80,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  81,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  82,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  83,
+                                                  "GrantedOperations":  1
+                                              },
+                                              {
+                                                  "ObjectTypeID":  84,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  85,
+                                                  "GrantedOperations":  810550295
+                                              },
+                                              {
+                                                  "ObjectTypeID":  86,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  87,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  88,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  89,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  203,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  204,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  205,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  206,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  207,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  208,
+                                                  "GrantedOperations":  3
+                                              },
+                                              {
+                                                  "ObjectTypeID":  209,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  210,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  211,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  212,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  213,
+                                                  "GrantedOperations":  402455
+                                              },
+                                              {
+                                                  "ObjectTypeID":  214,
+                                                  "GrantedOperations":  806355975
+                                              },
+                                              {
+                                                  "ObjectTypeID":  215,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  216,
+                                                  "GrantedOperations":  1
+                                              },
+                                              {
+                                                  "ObjectTypeID":  217,
+                                                  "GrantedOperations":  806355975
+                                              },
+                                              {
+                                                  "ObjectTypeID":  218,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  219,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  220,
+                                                  "GrantedOperations":  806355975
+                                              },
+                                              {
+                                                  "ObjectTypeID":  221,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  222,
+                                                  "GrantedOperations":  806355975
+                                              },
+                                              {
+                                                  "ObjectTypeID":  223,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  224,
+                                                  "GrantedOperations":  142359
+                                              },
+                                              {
+                                                  "ObjectTypeID":  225,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  226,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  227,
+                                                  "GrantedOperations":  263191
+                                              },
+                                              {
+                                                  "ObjectTypeID":  228,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  229,
+                                                  "GrantedOperations":  1027
+                                              },
+                                              {
+                                                  "ObjectTypeID":  230,
+                                                  "GrantedOperations":  1043
+                                              },
+                                              {
+                                                  "ObjectTypeID":  231,
+                                                  "GrantedOperations":  1031
+                                              }
+                                          ],
+                      "deploymentError":  {
+                                              "providerErrorCode":  1112017920,
+                                              "message":  "Generic failure ",
+                                              "code":  "Failed",
+                                              "providerDescription":  "User mayyhem\\cprd4efc51b0001 does not have permission to Read the instance of SMS_Package",
+                                              "type":  "System.Management.ManagementException"
+                                          },
+                      "assignmentWidenAccepted":  false,
+                      "assignmentError":  {
+                                              "providerErrorCode":  1078462249,
+                                              "message":  "Generic failure ",
+                                              "code":  "Failed",
+                                              "providerDescription":  "The updated admin cannot have more permission than current user.",
+                                              "type":  "System.Management.ManagementException"
+                                          },
+                      "error":  {
+                                    "providerErrorCode":  1112017920,
+                                    "message":  "Generic failure ",
+                                    "code":  "Failed",
+                                    "providerDescription":  "User \"mayyhem\\cprd4efc51b0001\" has no modify permissions for PackageID : PS100034",
+                                    "type":  "System.Management.ManagementException"
+                                },
+                      "cleanupComplete":  true
+                  },
+                  {
+                      "boundary":  "inside",
+                      "beforeEditAccepted":  false,
+                      "roleEditAccepted":  true,
+                      "deploymentAccepted":  false,
+                      "codeEditAccepted":  true,
+                      "verifiedSystemExecution":  true,
+                      "observerPolicyRefreshes":  6,
+                      "actor":  "MAYYHEM\\cprd4efc51b0002",
+                      "role":  "PS100107",
+                      "assignedCollection":  "PS1000B8",
+                      "initialOperations":  [
+                                                {
+                                                    "ObjectTypeID":  27,
+                                                    "GrantedOperations":  3
+                                                }
+                                            ],
+                      "markerPath":  "C:\\Windows\\Temp\\cmbp-7dde7f71545e4ced.txt",
+                      "markerNonce":  "7dde7f71545e4cedac48f304fd7c4db9",
+                      "beforeEditError":  {
+                                              "providerErrorCode":  1112017920,
+                                              "message":  "Generic failure ",
+                                              "code":  "Failed",
+                                              "providerDescription":  "User \"mayyhem\\cprd4efc51b0002\" has no modify permissions for PackageID : PS100034",
+                                              "type":  "System.Management.ManagementException"
+                                          },
+                      "savedOperations":  [
+                                              {
+                                                  "ObjectTypeID":  1,
+                                                  "GrantedOperations":  4294967039
+                                              },
+                                              {
+                                                  "ObjectTypeID":  2,
+                                                  "GrantedOperations":  805446679
+                                              },
+                                              {
+                                                  "ObjectTypeID":  4,
+                                                  "GrantedOperations":  805307397
+                                              },
+                                              {
+                                                  "ObjectTypeID":  6,
+                                                  "GrantedOperations":  813515799
+                                              },
+                                              {
+                                                  "ObjectTypeID":  7,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  9,
+                                                  "GrantedOperations":  805446679
+                                              },
+                                              {
+                                                  "ObjectTypeID":  11,
+                                                  "GrantedOperations":  805708823
+                                              },
+                                              {
+                                                  "ObjectTypeID":  14,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  15,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  16,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  17,
+                                                  "GrantedOperations":  813835269
+                                              },
+                                              {
+                                                  "ObjectTypeID":  18,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  19,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  20,
+                                                  "GrantedOperations":  808592407
+                                              },
+                                              {
+                                                  "ObjectTypeID":  21,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  22,
+                                                  "GrantedOperations":  805307415
+                                              },
+                                              {
+                                                  "ObjectTypeID":  23,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  24,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  25,
+                                                  "GrantedOperations":  805446663
+                                              },
+                                              {
+                                                  "ObjectTypeID":  26,
+                                                  "GrantedOperations":  201326594
+                                              },
+                                              {
+                                                  "ObjectTypeID":  27,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  28,
+                                                  "GrantedOperations":  805307399
+                                              },
+                                              {
+                                                  "ObjectTypeID":  29,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  30,
+                                                  "GrantedOperations":  805307399
+                                              },
+                                              {
+                                                  "ObjectTypeID":  31,
+                                                  "GrantedOperations":  805448727
+                                              },
+                                              {
+                                                  "ObjectTypeID":  32,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  33,
+                                                  "GrantedOperations":  805307399
+                                              },
+                                              {
+                                                  "ObjectTypeID":  34,
+                                                  "GrantedOperations":  140311
+                                              },
+                                              {
+                                                  "ObjectTypeID":  36,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  37,
+                                                  "GrantedOperations":  805708807
+                                              },
+                                              {
+                                                  "ObjectTypeID":  38,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  40,
+                                                  "GrantedOperations":  4195335
+                                              },
+                                              {
+                                                  "ObjectTypeID":  41,
+                                                  "GrantedOperations":  809501719
+                                              },
+                                              {
+                                                  "ObjectTypeID":  42,
+                                                  "GrantedOperations":  25
+                                              },
+                                              {
+                                                  "ObjectTypeID":  43,
+                                                  "GrantedOperations":  1049631
+                                              },
+                                              {
+                                                  "ObjectTypeID":  44,
+                                                  "GrantedOperations":  805307399
+                                              },
+                                              {
+                                                  "ObjectTypeID":  45,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  46,
+                                                  "GrantedOperations":  1049623
+                                              },
+                                              {
+                                                  "ObjectTypeID":  47,
+                                                  "GrantedOperations":  807666711
+                                              },
+                                              {
+                                                  "ObjectTypeID":  48,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  49,
+                                                  "GrantedOperations":  269484033
+                                              },
+                                              {
+                                                  "ObjectTypeID":  50,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  52,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  53,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  54,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  55,
+                                                  "GrantedOperations":  805307399
+                                              },
+                                              {
+                                                  "ObjectTypeID":  56,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  57,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  58,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  59,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  60,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  61,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  62,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  63,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  64,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  65,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  66,
+                                                  "GrantedOperations":  268435457
+                                              },
+                                              {
+                                                  "ObjectTypeID":  67,
+                                                  "GrantedOperations":  268435457
+                                              },
+                                              {
+                                                  "ObjectTypeID":  68,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  69,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  70,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  71,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  73,
+                                                  "GrantedOperations":  810550295
+                                              },
+                                              {
+                                                  "ObjectTypeID":  74,
+                                                  "GrantedOperations":  1049623
+                                              },
+                                              {
+                                                  "ObjectTypeID":  75,
+                                                  "GrantedOperations":  268436503
+                                              },
+                                              {
+                                                  "ObjectTypeID":  77,
+                                                  "GrantedOperations":  1
+                                              },
+                                              {
+                                                  "ObjectTypeID":  78,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  79,
+                                                  "GrantedOperations":  269485063
+                                              },
+                                              {
+                                                  "ObjectTypeID":  80,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  81,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  82,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  83,
+                                                  "GrantedOperations":  1
+                                              },
+                                              {
+                                                  "ObjectTypeID":  84,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  85,
+                                                  "GrantedOperations":  810550295
+                                              },
+                                              {
+                                                  "ObjectTypeID":  86,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  87,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  88,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  89,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  203,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  204,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  205,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  206,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  207,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  208,
+                                                  "GrantedOperations":  3
+                                              },
+                                              {
+                                                  "ObjectTypeID":  209,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  210,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  211,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  212,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  213,
+                                                  "GrantedOperations":  402455
+                                              },
+                                              {
+                                                  "ObjectTypeID":  214,
+                                                  "GrantedOperations":  806355975
+                                              },
+                                              {
+                                                  "ObjectTypeID":  215,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  216,
+                                                  "GrantedOperations":  1
+                                              },
+                                              {
+                                                  "ObjectTypeID":  217,
+                                                  "GrantedOperations":  806355975
+                                              },
+                                              {
+                                                  "ObjectTypeID":  218,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  219,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  220,
+                                                  "GrantedOperations":  806355975
+                                              },
+                                              {
+                                                  "ObjectTypeID":  221,
+                                                  "GrantedOperations":  1031
+                                              },
+                                              {
+                                                  "ObjectTypeID":  222,
+                                                  "GrantedOperations":  806355975
+                                              },
+                                              {
+                                                  "ObjectTypeID":  223,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  224,
+                                                  "GrantedOperations":  142359
+                                              },
+                                              {
+                                                  "ObjectTypeID":  225,
+                                                  "GrantedOperations":  806354945
+                                              },
+                                              {
+                                                  "ObjectTypeID":  226,
+                                                  "GrantedOperations":  1047
+                                              },
+                                              {
+                                                  "ObjectTypeID":  227,
+                                                  "GrantedOperations":  263191
+                                              },
+                                              {
+                                                  "ObjectTypeID":  228,
+                                                  "GrantedOperations":  806355991
+                                              },
+                                              {
+                                                  "ObjectTypeID":  229,
+                                                  "GrantedOperations":  1027
+                                              },
+                                              {
+                                                  "ObjectTypeID":  230,
+                                                  "GrantedOperations":  1043
+                                              },
+                                              {
+                                                  "ObjectTypeID":  231,
+                                                  "GrantedOperations":  1031
+                                              }
+                                          ],
+                      "deploymentError":  {
+                                              "providerErrorCode":  1112017920,
+                                              "message":  "Generic failure ",
+                                              "code":  "Failed",
+                                              "providerDescription":  "User mayyhem\\cprd4efc51b0002 does not have permission to Read the instance of SMS_Collection",
+                                              "type":  "System.Management.ManagementException"
+                                          },
+                      "assignmentWidenAccepted":  true,
+                      "codeEditedUTC":  "2026-12-17T23:25:17.6182425Z",
+                      "deploymentBeforeModification":  {
+                                                           "collection":  "PS1000B8",
+                                                           "flags":  34799616,
+                                                           "schedules":  [
+                                                                             "\ninstance of SMS_ST_RecurInterval\n{\n\tDayDuration = 0;\n\tDaySpan = 0;\n\tHourDuration = 0;\n\tHourSpan = 0;\n\tIsGMT = TRUE;\n\tMinuteDuration = 0;\n\tMinuteSpan = 2;\n\tStartTime = \"20261217232400.000000+***\";\n};\n"
+                                                                         ],
+                                                           "id":  "PS120022"
+                                                       },
+                      "observedMarker":  {
+                                             "nonce":  "7dde7f71545e4cedac48f304fd7c4db9",
+                                             "sid":  "S-1-5-18",
+                                             "computer":  "PS1-DEV",
+                                             "identity":  "nt authority\\system"
+                                         },
+                      "observedUTC":  "2026-12-17T23:28:03.7262807Z",
+                      "cleanupComplete":  true
+                  }
+              ],
+    "cleanupComplete":  true,
+    "originalRolesBefore":  "[{\"id\":\"SMS0001R\",\"name\":\"Full Administrator\",\"operations\":[]},{\"id\":\"SMS0002R\",\"name\":\"Read-only Analyst\",\"operations\":[]},{\"id\":\"SMS0003R\",\"name\":\"Remote Tools Operator\",\"operations\":[]},{\"id\":\"SMS0004R\",\"name\":\"Asset Manager\",\"operations\":[]},{\"id\":\"SMS0006R\",\"name\":\"Compliance Settings Manager\",\"operations\":[]},{\"id\":\"SMS0007R\",\"name\":\"Application Deployment Manager\",\"operations\":[]},{\"id\":\"SMS0008R\",\"name\":\"Application Author\",\"operations\":[]},{\"id\":\"SMS0009R\",\"name\":\"Application Administrator\",\"operations\":[]},{\"id\":\"SMS000AR\",\"name\":\"Operating System Deployment Manager\",\"operations\":[]},{\"id\":\"SMS000BR\",\"name\":\"Infrastructure Administrator\",\"operations\":[]},{\"id\":\"SMS000CR\",\"name\":\"Software Update Manager\",\"operations\":[]},{\"id\":\"SMS000ER\",\"name\":\"Operations Administrator\",\"operations\":[]},{\"id\":\"SMS000FR\",\"name\":\"Security Administrator\",\"operations\":[]},{\"id\":\"SMS000GR\",\"name\":\"Endpoint Protection Manager\",\"operations\":[]},{\"id\":\"SMS000IR\",\"name\":\"CMPivot Administrator\",\"operations\":[]}]",
+    "initialExecution":  {
+                             "marker":  {
+                                            "nonce":  "5dba9430d1f244ef8924161b6076abd3",
+                                            "sid":  "S-1-5-18",
+                                            "computer":  "PS1-DEV",
+                                            "identity":  "nt authority\\system"
+                                        },
+                             "completedUTC":  "2026-12-17T23:25:00.9056642Z",
+                             "state":  {
+                                           "evaluationState":  17,
+                                           "lastRunStatus":  "Succeeded",
+                                           "lastExitCode":  0,
+                                           "repeatRunBehavior":  "RerunAlways",
+                                           "lastRunTime":  "20261217152457.000000+000"
+                                       }
+                         },
+    "targetCollection":  "PS1000B8",
+    "emptyCollection":  "PS1000B9",
+    "objectScope":  "PS100047",
+    "item":  {
+                 "ID":  "PS100034",
+                 "Name":  "CMBP-PERM-d4efc51b trigger 5dba9430",
+                 "BaselineID":  "",
+                 "Workload":  "Package",
+                 "AssignmentID":  "PS120022"
+             },
+    "originalRolesAfter":  "[{\"id\":\"SMS0001R\",\"name\":\"Full Administrator\",\"operations\":[]},{\"id\":\"SMS0002R\",\"name\":\"Read-only Analyst\",\"operations\":[]},{\"id\":\"SMS0003R\",\"name\":\"Remote Tools Operator\",\"operations\":[]},{\"id\":\"SMS0004R\",\"name\":\"Asset Manager\",\"operations\":[]},{\"id\":\"SMS0006R\",\"name\":\"Compliance Settings Manager\",\"operations\":[]},{\"id\":\"SMS0007R\",\"name\":\"Application Deployment Manager\",\"operations\":[]},{\"id\":\"SMS0008R\",\"name\":\"Application Author\",\"operations\":[]},{\"id\":\"SMS0009R\",\"name\":\"Application Administrator\",\"operations\":[]},{\"id\":\"SMS000AR\",\"name\":\"Operating System Deployment Manager\",\"operations\":[]},{\"id\":\"SMS000BR\",\"name\":\"Infrastructure Administrator\",\"operations\":[]},{\"id\":\"SMS000CR\",\"name\":\"Software Update Manager\",\"operations\":[]},{\"id\":\"SMS000ER\",\"name\":\"Operations Administrator\",\"operations\":[]},{\"id\":\"SMS000FR\",\"name\":\"Security Administrator\",\"operations\":[]},{\"id\":\"SMS000GR\",\"name\":\"Endpoint Protection Manager\",\"operations\":[]},{\"id\":\"SMS000IR\",\"name\":\"CMPivot Administrator\",\"operations\":[]}]",
+    "originalRolesUnchanged":  true,
+    "completedUTC":  "2026-12-17T23:28:07.2564307Z"
+}

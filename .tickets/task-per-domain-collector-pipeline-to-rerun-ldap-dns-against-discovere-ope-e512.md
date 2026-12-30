@@ -2,10 +2,11 @@
 id: ope-e512
 status: closed
 deps: []
-links: [Ope-txs0]
+links: [Ope-txs0, ope-1f49, ope-3f2a, ope-4483, ope-676f, ope-c660, ope-f651]
 created: 2026-06-02T21:25:46Z
 type: task
 priority: 2
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Per-domain collector pipeline to rerun LDAP/DNS against discovered domains

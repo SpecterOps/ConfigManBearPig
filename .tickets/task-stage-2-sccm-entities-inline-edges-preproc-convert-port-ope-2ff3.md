@@ -2,12 +2,13 @@
 id: ope-2ff3
 status: closed
 deps: []
-links: []
+links: [ope-a88e]
 created: 2026-06-23T21:14:07Z
 type: task
 priority: 1
 assignee: cthompson
 tags: [sccm, preproc, convert, stage2, edges, nodes]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Stage 2: SCCM entities + inline edges (preproc/convert port)

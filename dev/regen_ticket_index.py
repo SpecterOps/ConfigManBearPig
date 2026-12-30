@@ -10,6 +10,8 @@ import pathlib
 import re
 import sys
 
+from markdown_it import MarkdownIt
+
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEFAULT_TICKETS = REPO_ROOT / ".tickets"
 INDEX_NAME = "_WORK-ITEMS.html"
@@ -67,8 +69,11 @@ def load_tickets(tickets_dir: pathlib.Path) -> list[dict]:
 
 def render_index(tickets: list[dict]) -> str:
     """Build the whole index document from the parsed tickets."""
+    # The safe preset escapes raw HTML and blocks dangerous link schemes.
+    markdown = MarkdownIt("js-default")
+    items = [dict(item, details_html=markdown.render(item["details"])) for item in tickets]
     # Prevent item text from closing the embedded JSON element in the browser.
-    data = json.dumps(tickets, ensure_ascii=True).replace("<", "\\u003c")
+    data = json.dumps(items, ensure_ascii=True).replace("<", "\\u003c")
     return TEMPLATE_PATH.read_text(encoding="utf-8-sig").replace("__ITEMS__", data)
 
 

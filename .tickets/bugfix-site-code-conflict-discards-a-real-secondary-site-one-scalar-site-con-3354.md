@@ -7,6 +7,7 @@ created: 2026-07-31T15:30:59Z
 type: bug
 priority: 1
 tags: [sccm, context, site-discovery, data-loss]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Site-code conflict discards a real secondary site (one scalar site_code per target)

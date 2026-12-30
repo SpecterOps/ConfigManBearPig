@@ -7,6 +7,7 @@ created: 2026-07-31T18:32:45Z
 type: task
 priority: 3
 tags: [sccm, graph, collections, design]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Investigate emitting SCCM default collections as soon as a site is known

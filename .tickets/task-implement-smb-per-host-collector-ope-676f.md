@@ -2,10 +2,11 @@
 id: ope-676f
 status: closed
 deps: [ope-0112]
-links: []
+links: [ope-4483]
 created: 2026-06-03T19:29:31Z
 type: task
 priority: 2
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Implement SMB per-host collector -type task -priority 2 -description Port Invoke-SMBCollection from ConfigManBearPig.ps1 into the per-host pipeline framework (ope-0112), replacing the SMB stub with the real collector and its table/model(s).

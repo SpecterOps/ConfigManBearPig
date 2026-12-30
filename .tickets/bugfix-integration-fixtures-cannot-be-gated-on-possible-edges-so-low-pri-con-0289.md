@@ -7,6 +7,7 @@ created: 2026-08-02T03:15:02Z
 type: bug
 priority: 2
 tags: [sccm, integration, fixtures, possible-edges]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Integration fixtures cannot be gated on possible-edges, so low-priv + --disable-possible-edges reports 4 false failures

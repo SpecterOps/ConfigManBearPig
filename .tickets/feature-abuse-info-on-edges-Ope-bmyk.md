@@ -2,12 +2,13 @@
 id: Ope-bmyk
 status: closed
 deps: [Ope-o008]
-links: []
+links: [ope-a214]
 created: 2026-05-28T13:27:52Z
 type: feature
 priority: 2
 assignee: Mayyhem
 tags: [sccm, graph, ux]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Abuse Info on Edges

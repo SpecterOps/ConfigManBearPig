@@ -2,15 +2,44 @@
 id: Ope-rhzx
 status: in_progress
 deps: []
-links: [ope-a214]
+links: [ope-a214, ope-0495]
 created: 2026-05-28T13:32:31Z
 type: feature
 priority: 1
 assignee: Mayyhem
 tags: [sccm, adminservice, rbac, permissions]
+updated: 2026-12-30T00:27:00Z
 ---
 
 # Individual Permissions (Port from PowerShell)
+
+## Adversarial design review (2026-12-29)
+
+Resolve these findings before approving the permission graph for release:
+
+- Check that user-only execution cannot continue into paths requiring control
+  of the host or a different user's session. Check that an Add-only route
+  depends on a usable recipient. Edge details cannot enforce either condition.
+- Import a second snapshot in BloodHound that revokes Alice's access but leaves
+  Bob's intact. Confirm how the old path disappears and how a partial read is
+  reported. Test this with the [shared scope](../docs/proposals/2026-12-29-sccm-adminscope-per-principal.md)
+  and [shared target list](../docs/proposals/2026-12-29-shared-sccm-device-action-results.md)
+  layouts before using either.
+- Start with a scope per actor and verified device edges in the comparison.
+  Before enabling sharing, show that reviewers can identify the right actor,
+  device and source grants in BloodHound. Compare shortest paths and saved
+  searches as well as reachability.
+- Set limits for provider reads, collector time and memory, upload size, and
+  BloodHound search and panel response time. Test overlapping but unequal
+  target lists and many alternative grants. Group equivalent grant alternatives
+  without listing every combination or losing which grants work together.
+- Resolve the older collection-membership shortcut diagrams against the
+  selected informational membership rule. Verify what Full Control summaries
+  preserve for method-specific searches and remediation.
+
+These are design findings. The edge proposal and
+[general principles](../docs/proposals/2026-12-16-general-graph-design-principles.md)
+still need the owner's decisions. No live validation was performed.
 
 ## Current completion scope (2026-11-09)
 

@@ -8,6 +8,7 @@ type: feature
 priority: 2
 assignee: Mayyhem
 tags: [sccm, collection, wmi]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # SMS Provider WMI fallback collection (AdminService mirror)

@@ -8,6 +8,7 @@ type: feature
 priority: 2
 assignee: cthompson
 tags: [sccm, convert, preproc, opengraph, ad, output]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Split AD nodes/edges into a separate untagged OpenGraph file

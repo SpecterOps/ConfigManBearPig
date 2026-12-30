@@ -7,6 +7,7 @@ created: 2026-07-22T15:30:44Z
 type: task
 priority: 3
 tags: [sccm, edge, local-collection, naa]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Emit SCCM_HasNetworkAccessAccount from Local collection (NAA from client WMI)

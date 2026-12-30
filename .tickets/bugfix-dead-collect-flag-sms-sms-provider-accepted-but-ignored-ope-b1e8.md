@@ -2,11 +2,12 @@
 id: ope-b1e8
 status: closed
 deps: []
-links: []
+links: [ope-b916]
 created: 2026-07-20T14:33:28Z
 type: bug
 priority: 3
 tags: [sccm, cli, collect]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Dead collect flag: --sms / --sms-provider accepted but ignored

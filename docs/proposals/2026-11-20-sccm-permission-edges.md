@@ -8,6 +8,31 @@ shipped schema. This document records the discussion for
 [completion plan](../superpowers/plans/2026-11-09-sccm-extension-completion.md).
 It does not authorize code changes or replace the final schema review.
 
+Selected FullControl names replace old names in this future design:
+SCCM_HasFullControl describes held authority, SCCM_AssignFullControl retains
+usable RBAC/Provider/database assignment routes, and SCCM_ModifyRoleToFullControl
+requires sufficient existing boundaries before changing role operations. See the
+[selected five endpoint combinations](2026-12-08-permission-edge-review.md#naming-review-held-administration-grants-and-role-permission-edits).
+Current code/schema still use SCCM_AllPermissions and SCCM_AssignAllPermissions.
+No code, schema, fixture or README rename is authorized by this selection.
+
+The owner selected Composition layout B. SCCM_RoleAssignment keeps each source
+grant's role, assigned collections and security scopes together. SCCM_AdminScope
+represents effective permissions calculated for the acting principal from all
+applicable SCCM_AdminUser records, including group-backed records reached through
+verified membership. The [effective-access edge reference](../edges/SCCM_HasEffectiveAccess.md)
+and action-edge documents capture this distinction in their selected diagrams.
+SCCM_HasAssignment and SCCM_Contains are selected as non-traversable support.
+They replace `SCCM_IsAssigned` in the new graph. Examples below that use the
+older edge describe current output or rejected layouts.
+Source assignment identity and schema remain for review; no code or schema edits
+are authorized by the selection.
+
+`SCCM_HasMember` remains informational for devices, users, and groups. A
+member-level path requires its own verified action, which can reach the device
+directly or through the selected shared device targets layout.
+See the [selected collection membership rule](2026-12-08-permission-edge-review.md#collection-membership-in-attack-paths).
+
 The owner agreed to include existing-deployment paths, the four execution
 categories and traversal behavior, the distinction between holding and granting
 administration, Add-only delegation, role modification and combinations of
@@ -25,13 +50,15 @@ permission-based attack paths. A verified Windows principal enters its
 administrative scope through SCCM_HasEffectiveAccess; action relationships then
 reach a qualifying collection or specific target. SCCM_AdminUser records and
 paired assignments remain supporting evidence rather than a required entry hop.
+When distinct AdminScopes have the same verified device targets for an action,
+they can share a [separate device target list](#shared-device-targets).
 Direct principal-to-target output and a Direct/AdminScope CLI choice are not
 part of the selected design. Keep an independent expected-capability list for
 correctness checks and measure the emitted graph's size and resource use.
 
 The owner selected explicit execution and delegation relationships instead of
 the seven role-named attack shortcuts. Preserve built-in role names, actual
-assignments and removal guidance as supporting evidence. SCCM_AllPermissions
+assignments and removal guidance as supporting evidence. SCCM_HasFullControl
 keeps its separate meaning of administration already held. Verified unrestricted
 administrators use this site-level summary instead of individual methods
 supported only by the same broad grant. Retain the methods' explanations and
@@ -56,9 +83,9 @@ The same Deploy/HijackDeployed pattern is now selected for baselines, classic
 packages and task sequences. Their
 [six selected names and coverage boundaries](2026-12-08-permission-edge-review.md#selected-names-for-other-deployment-families)
 take precedence over earlier generic names. Run Scripts uses the selected
-SCCM_RunScript and non-traversable SCCM_RunScriptWithApproval names; only the
-status-filter name remains pending. The current design does not claim to
-encompass every SCCM execution method. The
+SCCM_RunScript and non-traversable SCCM_RunScriptWithApproval names;
+SCCM_RunStatusFilter is selected for site-server execution. The current design
+does not claim to encompass every SCCM execution method. The
 [permission and identity comparisons](2026-12-08-permission-edge-review.md#permissions-and-execution-identity)
 explain why an editable application's current User setting is not a permanent
 limit on achievable execution rights.
@@ -66,9 +93,12 @@ limit on achievable execution rights.
 The selected script relationships are
 [SCCM_RunScript](../edges/SCCM_RunScript.md) and
 [SCCM_RunScriptWithApproval](../edges/SCCM_RunScriptWithApproval.md).
-The latter is non-traversable, with its precise eligibility still being clarified.
-[SCCM_RunStatusFilter](../edges/SCCM_RunStatusFilter.md) remains a proposed name;
-remaining exact route checks still need review. The owner requested that the
+The latter is non-traversable and requires chosen-code control and execution
+rights, with another approver's approval as the only missing step. Run-only
+fixed-script access is excluded from both kinds.
+[SCCM_RunStatusFilter](../edges/SCCM_RunStatusFilter.md) is selected for execution
+on the actual executing site-server Computer, without requiring an SCCM client.
+Remaining exact route checks still need review. The owner requested that the
 remaining unassessed
 surfaces be tracked in a separate
 [execution-coverage to-do](../../.tickets/research-assess-remaining-sccm-execution-surfaces-con-8d07.md).
@@ -103,9 +133,66 @@ SCCM-specific design decisions in this proposal.
 
 Recording the standard does not mean every case below has already been rewritten.
 
+## Shared device targets
+
+**Selected design.** Use `SCCM_DeviceTargets` as a separate intermediate node
+when distinct AdminScopes can take the same action, with the same effect and
+execution conditions, on exactly the same verified devices. Start by testing
+`SCCM_DeployApplication`. Direct action edges remain the baseline when lists
+differ, sharing saves too few edges, or Composition cannot show each actor's
+proof. The savings threshold and BloodHound behavior still need verification.
+
+| Source kind | Relationship kind | Destination kind | Traversable |
+|---|---|---|---|
+| SCCM_AdminScope | SCCM_DeployApplication | SCCM_DeviceTargets | Yes, after every target qualifies for this scope |
+| SCCM_DeviceTargets | SCCM_Targets | SCCM_ClientDevice | Yes, for each device on the verified list |
+
+Alice and Bob can each deploy to Client1, Client2, and Client3 with the same
+effect. Their other SCCM permissions differ, so they enter separate AdminScopes.
+They can share the deployment targets if the saving is worthwhile. Alice also
+has verified authority to deploy to Servers as a collection.
+
+```mermaid
+flowchart LR
+    A["Alice's SCCM_AdminScope"] -->|SCCM_DeployApplication| T["Verified deployment: SCCM_DeviceTargets"]
+    B["Bob's SCCM_AdminScope"] -->|SCCM_DeployApplication| T
+    T -->|SCCM_Targets| D1["Client1: SCCM_ClientDevice"]
+    T -->|SCCM_Targets| D2["Client2: SCCM_ClientDevice"]
+    T -->|SCCM_Targets| D3["Client3: SCCM_ClientDevice"]
+    A -->|SCCM_DeployApplication| C["Servers: SCCM_Collection"]
+    C -. SCCM_HasMember .-> D1
+    C -. SCCM_HasMember .-> D2
+    C -. SCCM_HasMember .-> D3
+    linkStyle 0,3 stroke:#237a3b,stroke-width:3px
+```
+
+- Solid arrows are traversable. Green marks Alice's path to Client2.
+- Dotted arrows show SCCM collection membership in Composition.
+
+The collection is the SCCM object Alice can target. The device list contains
+only the clients each incoming action independently proves it can reach. Site
+control can reach the collection, and `SCCM_HasClient` still links a site to its
+clients. The site's collection path cannot enter the device list.
+
+In Composition, keep each actor's grants, collection and scope, and execution
+conditions paired with their own action and device. If Alice and Bob both
+reach Client2, show Alice's grant on her selected path and Bob's on his. If a
+later snapshot verifies a different set of devices, use a new list or direct
+edges for that scope. Keep any unaffected scope's verified path.
+
+See the [shared device targets design](2026-12-29-shared-sccm-device-action-results.md)
+for the cost comparison, rejected graph layouts, and checks. Review each
+additional action before using this layout for it.
+
 ## Worked example: SCCM_DeployApplication
 
+For the agreed view when more than one actor shares the AdminScope, see
+[actor-specific deployment Composition](../edges/SCCM_DeployApplication.md#composition-when-actors-share-an-adminscope).
+
 **Status:** selected design; unimplemented. Final schema remains for review.
+
+The [edge reference](../edges/SCCM_DeployApplication.md) also records the selected
+confirmed-empty-collection case and its checks.
 
 | Source kind | Relationship kind | Destination kind |
 |---|---|---|
@@ -114,6 +201,8 @@ Recording the standard does not mean every case below has already been rewritten
 | `Computer` | `SCCM_HasEffectiveAccess` | `SCCM_AdminScope` |
 | `SCCM_AdminScope` | `SCCM_DeployApplication` | `SCCM_Collection` |
 | `SCCM_AdminScope` | `SCCM_DeployApplication` | `SCCM_ClientDevice` |
+| `SCCM_AdminScope` | `SCCM_DeployApplication` | `SCCM_DeviceTargets` |
+| `SCCM_DeviceTargets` | `SCCM_Targets` | `SCCM_ClientDevice` |
 | `SCCM_Collection` | `SCCM_HasMember` | `SCCM_ClientDevice` |
 | `SCCM_ClientDevice` | `SCCM_SameHostAs` | `Computer` |
 
@@ -123,7 +212,8 @@ Recording the standard does not mean every case below has already been rewritten
 - Bob is assigned **Application Author**, the same scope and collection.
 - Servers contains Client1 and Client2. No existing deployment lets Bob execute edited code.
 
-**Rule:** Alice can supply her code and deploy it. Connect her through Servers only if she can arrange SYSTEM execution on both clients.
+**Rule.** Alice can supply her code and target Servers. Draw separate paths to
+Client1 and Client2 because she can arrange SYSTEM execution on each device.
 
 **Legend**
 
@@ -139,8 +229,8 @@ Recording the standard does not mean every case below has already been rewritten
 flowchart LR
     A["Alice: User"] -->|"SCCM_HasEffectiveAccess"| R["Calculated access: SCCM_AdminScope"]
     R -->|"SCCM_DeployApplication"| S["Servers: SCCM_Collection"]
-    S -->|"SCCM_HasMember"| C1["Client1: SCCM_ClientDevice"]
-    S -->|"SCCM_HasMember"| C2["Client2: SCCM_ClientDevice"]
+    R -->|SCCM_DeployApplication| C1["Client1: SCCM_ClientDevice"]
+    R -->|SCCM_DeployApplication| C2["Client2: SCCM_ClientDevice"]
     linkStyle 0,1,2,3 stroke:#237a3b,color:#237a3b,stroke-width:3px
 ```
 
@@ -152,19 +242,28 @@ Scope and collection labels describe each role assignment. They are not addition
 flowchart TB
     Alice["Alice: User"] -->|"SCCM_HasEffectiveAccess"| Access["Calculated access: SCCM_AdminScope"]
     Access -->|"SCCM_DeployApplication"| Servers["Servers: SCCM_Collection"]
-    Servers -->|"SCCM_HasMember"| C1["Client1: SCCM_ClientDevice"]
-    Servers -->|"SCCM_HasMember"| C2["Client2: SCCM_ClientDevice"]
+    Access -->|SCCM_DeployApplication| C1["Client1: SCCM_ClientDevice"]
+    Access -->|SCCM_DeployApplication| C2["Client2: SCCM_ClientDevice"]
     C1 -->|"SCCM_SameHostAs"| AD1["Client1: Computer"]
     C2 -->|"SCCM_SameHostAs"| AD2["Client2: Computer"]
     Alice -->|"SCCM_IsMappedTo"| AA["Alice: SCCM_AdminUser"]
     Bob["Bob: User"] -->|"SCCM_IsMappedTo"| BA["Bob: SCCM_AdminUser"]
-    AA -.->|"SCCM_IsAssigned<br/>Production Apps; Servers"| Author["Application Author: SCCM_SecurityRole<br/>Includes application Create and Modify"]
-    AA -.->|"SCCM_IsAssigned<br/>Production Apps; Servers"| Deploy["Application Deployment Manager: SCCM_SecurityRole<br/>Includes collection Deploy Applications"]
-    BA -.->|"SCCM_IsAssigned<br/>Production Apps; Servers"| Author
-    AA -.->|"SCCM_IsAssigned"| Servers
-    BA -.->|"SCCM_IsAssigned"| Servers
+    AA -. "SCCM_HasAssignment" .-> GA["Alice author grant: SCCM_RoleAssignment"]
+    GA -. "SCCM_Contains" .-> Author["Application Author: SCCM_SecurityRole"]
+    GA -. "SCCM_Contains" .-> Scope["Production Apps: SCCM_SecurityScope"]
+    GA -. "SCCM_Contains" .-> Servers
+    AA -. "SCCM_HasAssignment" .-> GD["Alice deployment grant: SCCM_RoleAssignment"]
+    GD -. "SCCM_Contains" .-> Deploy["Application Deployment Manager: SCCM_SecurityRole"]
+    GD -. "SCCM_Contains" .-> Scope
+    GD -. "SCCM_Contains" .-> Servers
+    BA -. "SCCM_HasAssignment" .-> GB["Bob author grant: SCCM_RoleAssignment"]
+    GB -. "SCCM_Contains" .-> Author
+    GB -. "SCCM_Contains" .-> Scope
+    GB -. "SCCM_Contains" .-> Servers
+    Servers -. SCCM_HasMember .-> C1
+    Servers -. SCCM_HasMember .-> C2
     linkStyle 0,1,2,3,4,5 stroke:#237a3b,color:#237a3b,stroke-width:3px
-    linkStyle 8,9 stroke:#1565c0,color:#1565c0,stroke-width:3px
+    linkStyle 8,10,11,12,14,15 stroke:#1565c0,color:#1565c0,stroke-width:3px
 ```
 
 **Before drawing execution edges, verify**
@@ -199,6 +298,8 @@ flowchart LR
 
 **Problem:** Alice can author and deploy because she has two roles. Bob has only Application Author. Using their shared author role as a traversable execution summary would let Bob follow Alice's deployment access. Keep the combined execution result attached to Alice.
 
+This rejected illustration uses the current collector's direct assignment edges.
+
 ```mermaid
 flowchart LR
     A["Alice: SCCM_AdminUser"] -->|"SCCM_IsAssigned: rejected traversal"| R["Application Author: SCCM_SecurityRole"]
@@ -211,6 +312,8 @@ flowchart LR
 ### Rejected alternative: use a shared role as a traversable scope summary
 
 **Problem:** in this variant Alice can deploy to Servers; Bob can deploy only to Workstations. Both hold Application Deployment Manager. Making role assignments traversable and placing Servers after the shared role lets Bob reach Servers. The role name does not carry each person's collection restrictions through a path.
+
+This rejected illustration uses the current collector's direct assignment edges.
 
 ```mermaid
 flowchart LR
@@ -228,9 +331,10 @@ flowchart LR
 ```mermaid
 flowchart LR
     C["Carol: User"] -->|"SCCM_IsMappedTo"| A["Carol: SCCM_AdminUser"]
-    A -.->|"SCCM_IsAssigned"| R["Application Deployment Manager: SCCM_SecurityRole"]
+    A -. SCCM_HasAssignment .-> G["Carol's deployment grant: SCCM_RoleAssignment"]
+    G -. SCCM_Contains .-> R["Application Deployment Manager: SCCM_SecurityRole"]
     C -->|"SCCM_DeployApplication: unsupported"| T["Client1: SCCM_ClientDevice"]
-    linkStyle 2 stroke:#c62828,color:#c62828,stroke-width:3px
+    linkStyle 3 stroke:#c62828,color:#c62828,stroke-width:3px
 ```
 
 ### Rejected alternative: check each role without combining Alice's permissions
@@ -239,8 +343,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    A["Alice: SCCM_AdminUser"] -.->|"SCCM_IsAssigned"| R1["Application Author: SCCM_SecurityRole"]
-    A -.->|"SCCM_IsAssigned"| R2["Application Deployment Manager: SCCM_SecurityRole"]
+    A["Alice: SCCM_AdminUser"] -. SCCM_HasAssignment .-> G1["Author grant: SCCM_RoleAssignment"]
+    A -. SCCM_HasAssignment .-> G2["Deployment grant: SCCM_RoleAssignment"]
+    G1 -. SCCM_Contains .-> R1["Application Author: SCCM_SecurityRole"]
+    G2 -. SCCM_Contains .-> R2["Application Deployment Manager: SCCM_SecurityRole"]
     N["Missing result: Alice can supply AND deploy her code.<br/>Separate checks would miss her execution path.<br/>(annotation, not a graph node)"]
     style N fill:#ffebee,stroke:#c62828,color:#c62828
 ```
@@ -253,10 +359,10 @@ flowchart LR
 flowchart LR
     A["Alice: User<br/>Application Author only"] -->|"SCCM_HasEffectiveAccess"| R["Calculated access: SCCM_AdminScope"]
     R -->|"SCCM_HijackDeployedApplication: too broad"| S["Servers: SCCM_Collection"]
-    S -->|"SCCM_HasMember"| C1["Client1: usable future execution"]
-    S -->|"SCCM_HasMember"| C2["Client2: no usable future execution"]
+    S -->|"SCCM_HasMember: rejected traversal"| C1["Client1: usable future execution"]
+    S -->|"SCCM_HasMember: rejected traversal"| C2["Client2: no usable future execution"]
     R -->|"SCCM_HijackDeployedApplication: supported target"| C1
-    linkStyle 1 stroke:#c62828,color:#c62828,stroke-width:3px
+    linkStyle 1,2,3 stroke:#c62828,color:#c62828,stroke-width:3px
     linkStyle 0,4 stroke:#237a3b,color:#237a3b,stroke-width:3px
 ```
 
@@ -267,15 +373,14 @@ flowchart LR
   second deploys them. The assigned security scope limits application objects,
   while the assigned device collection limits the deployment targets.
   [Microsoft role and scope definitions](https://learn.microsoft.com/en-us/intune/configmgr/core/understand/fundamentals-of-role-based-administration).
-- **Relationship names:** `SCCM_IsAssigned` connects `SCCM_AdminUser` to its
+- **Relationship names in the current collector:** `SCCM_IsAssigned` connects `SCCM_AdminUser` to its
   `SCCM_SecurityRole` and `SCCM_Collection`. The role edge retains that role's
   collected scope and collection restrictions. See
   [assignment construction](../../src/openhound_sccm/transforms.py) and
   [kind definitions](../../src/openhound_sccm/kinds/edges.py).
-  `MemberOf` is the actual AD membership kind, not an abbreviated SCCM role
-  assignment. Do not rename an AD membership to `SCCM_IsAssigned`. Group
-  inheritance remains required elsewhere in this design; this example uses
-  direct SCCM administrative-user assignments to explain the distinction.
+  `MemberOf` represents AD membership. The example uses direct SCCM grants.
+  Calculate group-inherited access from the verified AD membership and the
+  grants owned by the group's SCCM administrator record.
 - **Composition:** role and collection assignment edges remain dotted and
   non-traversable. Blue changes only their display color, not their names,
   direction or traversability. Removing Alice's assignment in SCCM is the
@@ -303,32 +408,41 @@ flowchart LR
 
 ## Implementation readiness: remaining decisions and verification
 
-This review records the owner's latest selections. Treat existing SCCM RBAC
-relationships and collections as a fresh design, rather than keeping a separate
-legacy policy. Verify implementation facts independently instead of asking the
-owner to guess how SCCM or BloodHound works.
+This review records the owner's latest selections. Design the graph's SCCM
+permission relationships and its use of device and user collections together.
+Verify how SCCM and BloodHound work before bringing decisions to the owner.
+
+### Approval required for collection changes
+
+Keep the existing order of LDAP, DNS, HTTP, and all other collection phases,
+including which phases run one after another and which can run at the same time.
+Ask the owner and wait for explicit approval before changing either. The same
+approval is required before removing an existing collection step, removing any
+work or data from a step, or significantly changing what a step does or when
+it runs. Explain the proposed change and why it is needed before making it.
 
 ### Decisions and remaining choices
 
 | Subject | Current decision or remaining choice |
 |---|---|
 | Permission output | Selected: AdminScope-only for calculated SCCM permission paths. Windows principals enter through SCCM_HasEffectiveAccess; actions originate at SCCM_AdminScope. No Direct/AdminScope mode option. Safely reuse complete collection coverage or reach only verified targets from AdminScope. Validate against independent expected capabilities and measure graph cost. |
-| Role-named shortcuts | Selected: replace the seven role-named attack shortcuts with explicit execution/delegation actions. Preserve role names, paired assignments and remediation through supporting SCCM_IsAssigned evidence. SCCM_AllPermissions remains the distinct already-held administration action. |
+| Role-named shortcuts | Selected: replace the seven role-named attack shortcuts with explicit execution and delegation actions. Show the role, collections, and scopes together on each SCCM_RoleAssignment in Composition. SCCM_HasFullControl describes administration already held. |
 | Application action names | Selected: SCCM_DeployApplication covers chosen code supplied through a new or changed application and a usable deployment the actor can arrange. SCCM_HijackDeployedApplication requires an existing deployment and an established scheduled future operation capable of running the changed code on the target. Earlier generic names are calculation categories, not the selected application output names. |
 | Other deployment action names | Selected: SCCM_DeployBaseline, SCCM_HijackDeployedBaseline, SCCM_DeployPackage, SCCM_HijackDeployedPackage, SCCM_DeployTaskSequence and SCCM_HijackDeployedTaskSequence. Package means the classic package/program mechanism. Every HijackDeployed route requires an established scheduled future operation capable of running the changed code. Exact checks and permitted endpoints still need review. |
-| Execution coverage | The four named deployment families cover the deployment objects in the saved studies, not every SCCM execution method. SCCM_RunScript is selected for complete client execution, with separate non-traversable SCCM_RunScriptWithApproval information. SCCM_RunStatusFilter remains a proposed name. Unassessed surfaces are tracked in con-8d07. These design decisions authorize no code or schema edits. |
-| Approval-dependent script information | Selected: SCCM_RunScriptWithApproval is non-traversable and must not imply another approver cooperates. Its recommended eligibility is chosen-code control plus execution rights with another person's approval missing. Whether it also includes Run-only access to fixed prepared scripts remains under clarification. |
+| Execution coverage | The four named deployment families cover the deployment objects in the saved studies, not every SCCM execution method. SCCM_RunScript is selected for complete client execution, with separate non-traversable SCCM_RunScriptWithApproval information. SCCM_RunStatusFilter is selected for chosen-command execution through a usable matching event on the actual executing site-server Computer, without requiring a client. Unassessed surfaces are tracked in con-8d07. These design decisions authorize no code or schema edits. |
+| Approval-dependent script information | Selected: SCCM_RunScriptWithApproval is non-traversable and requires chosen-code control plus execution rights, with another approver's approval as the only missing step. It must not imply that approver cooperates. Run-only access to fixed prepared scripts is excluded from both script kinds. |
 | Execution identity in application names | Selected: use the same short names for SYSTEM and user execution. Both device-targeted cases end at SCCM_ClientDevice; explain initial rights, permitted changes and applicable session/escalation conditions for each route in the edge entity panel. Keep each identity paired with its own conditions. User-targeted execution as a user retains its verified AD User destination. |
 | Several applications support one action | Selected: emit one edge for the same source, destination and action kind, with a separate entity-panel explanation for each independently sufficient application route. Keep that route's evidence and remediation together. Removing one route leaves the surviving routes visible. Different action kinds remain distinct. Exact evidence storage and panel rendering still need verification. |
-| Unrestricted administration output | Selected: SCCM_AdminScope -> SCCM_AllPermissions -> each verified affected SCCM_Site. Omit individual methods supported only by the summarized broad grant, retaining their checked evidence. Keep independently granted restricted routes that would survive its removal. A role name alone does not establish unrestricted authority. |
+| Unrestricted administration output | Selected: SCCM_AdminScope -> SCCM_HasFullControl -> each verified affected SCCM_Site. Omit individual methods supported only by the summarized broad grant, retaining their checked evidence. Keep independently granted restricted routes that would survive its removal. A role name alone does not establish unrestricted authority. |
 | Sharing criteria | Approved in principle only when every required role/individual-or-combined permission/object-scope/collection condition establishes the entire exposed capability for each actor. Preserve each actor's proof and material prerequisites. Exact grouping and evidence fields need the final graph specification. |
-| Security scopes in AdminScope | Required calculation input wherever SCCM uses object scopes. Preserve the role that grants each action and its own scope/collection restrictions. AdminScope is the calculated result, not simply one role/collection/scope tuple. An informational SCCM_SecurityScope node is now recommended for review; the owner has not approved that new kind or its relationships. |
-| Collection fan-out | Selected after clarification: reuse traversable HasMember for whole-collection summaries only when the complete capability applies to every reachable member and every traversable entry justifies that access. A separate execution-target relationship adds no permission-checking protection. Partial coverage bypasses the collection: AdminScope reaches only its verified targets. Final permitted member types and exact schema definitions still need review. |
+| Security scopes in AdminScope | Required calculation input wherever SCCM uses object scopes. Preserve the role that grants each action and its own scope/collection restrictions. AdminScope is the calculated result, not simply one role/collection/scope tuple. SCCM_SecurityScope nodes are selected for Composition, with non-traversable supporting relationships and visible grant-specific remediation. SCCM_HasAssignment and SCCM_Contains are selected for grant support; final schema remains for review. |
+| Collection membership | Selected: SCCM_HasMember is informational for every member type. Collection summaries describe collection authority. Member-level paths require separately verified actions. |
+| Confirmed empty device collection | Selected for SCCM_DeployApplication, SCCM_DeployBaseline, SCCM_DeployPackage and SCCM_DeployTaskSequence: retain proven chosen-code deployment authority to the collection when each method's own requirements pass, stating confirmed emptiness and no current device execution targets in the panel. Require a successful complete membership read, infer no future members, and recalculate coverage on membership changes. Failed or incomplete reads do not qualify as empty. No HijackDeployed future-run requirement is waived. |
 | SYSTEM execution destination | Selected: SCCM_ClientDevice, then SameHostAs for AD correlation where established. Do not limit execution representation to AD-joined Windows computers. This does not by itself establish that a particular workload supports another client platform. |
 | Device-targeted user execution destination | Selected: SCCM_ClientDevice, then SameHostAs where an AD match exists, retaining the possible local-escalation assumption. This replaces the earlier AD Computer endpoint. User-targeted execution still ends at AD User. |
-| Required role change | The owner asked to encode a required role edit in an action-specific edge name. Represent that consequence from AdminScope, preserving the prerequisite separately from already-held capabilities. Earlier example for review: SCCM_ModifyRoleToExecuteAsSystemOnDemand. Exact combined-action names remain pending; preserve execution identity and event in each explanation consistently with the short application names. No additional kinds are approved by that illustration. |
+| Required role change | Selected: SCCM_ModifyRoleAndDeploy, SCCM_ModifyRoleAndHijack, SCCM_ModifyRoleAndRunScript and SCCM_ModifyRoleAndRunStatusFilter originate at AdminScope. Deploy/Hijack group the four workload families, requiring at least one complete mechanism with exact proof and boundaries retained. SCCM_ModifyRoleAndRunScriptWithApproval separately records approval still needed after a usable edit and is non-traversable. SCCM_ModifyRole is traversable to the editable role and ends there. No intermediate post-edit AdminScope is selected; final fields, source checks and schema remain under review. |
 | Conditional user paths and the possible-edges option | Selected: keep the path, including when --disable-possible-edges is selected, if the agreed recent-activity and other route conditions pass. Show its conditional nature and supporting evidence. Seven days is an eligibility rule, not a promise of another sign-in. |
-| Existing user links and collection behavior | Design from scratch. Do not preserve older current-user/last-logon/primary-user attack shortcuts merely because they exist. Use one set of evidence and execution rules. A raw user association is supporting information, not by itself execution or credential control. |
+| Existing user links and collection behavior | Retain traversable SCCM_HasPrimaryUser, SCCM_HasCurrentUser and SCCM_HasADLastLogonUser from ClientDevice to User. A path through a controlled host can represent potential access to user credentials or session material when sign-in is observed or likely. Direct SCCM user-targeted execution and collection membership keep their own checks. |
 
 The earlier built-in-role remediation goal remains: show which role assignment
 can be removed, since individual built-in permissions cannot be edited. There
@@ -337,7 +451,24 @@ appropriate to the selected layout. Existing shortcut behavior is not a second
 permission engine to preserve. Role-specific names belong in the supporting
 assignments and explanations, without parallel role-named attack edges.
 
+Each SCCM_RoleAssignment has exactly one owning SCCM_AdminUser. Identical
+role/collection/scope combinations belonging to different administrator records
+remain separate assignments. They may reference the same Role, Collection and
+SecurityScope nodes. Multiple calculated AdminScopes may use the same original
+group-backed grant as evidence; do not copy it for each inheriting user.
+
 ### What AdminScope combines
+
+Selected layout B separates original grants from their calculated result.
+SCCM_RoleAssignment keeps one source role with its own assigned collections and
+security scopes. SCCM_AdminScope represents effective permissions across the
+grants applicable to the actor, including multiple group-backed administrator
+records for an AD User who has no personal SCCM administrator record.
+The [edge reference](../edges/SCCM_HasEffectiveAccess.md) shows that combined case.
+
+Older direct administrator-to-role/collection diagrams below describe considered
+alternatives or current-code evidence. The selected future Composition layout
+uses RoleAssignment nodes with SCCM_HasAssignment and SCCM_Contains support.
 
 AdminScope describes what one verified Windows principal can do after combining its SCCM
 assignments. Its permission calculation uses:
@@ -429,7 +560,7 @@ only when verified memberships establish that combination.
 | Considered alternative | Reason for the recommendation |
 |---|---|
 | Retain SCCM_RSoP | Can work, but describes the calculation using an abbreviation rather than SCCM's documented administrative-scope concept. Use SCCM_AdminScope. |
-| Rename to SCCM_SecurityScope | Incorrectly conflates effective administration with one input: the object security scope. Keep the proposed informational SCCM_SecurityScope kind distinct. |
+| Rename to SCCM_SecurityScope | Incorrectly conflates effective administration with one input: the object security scope. Keep the selected informational SCCM_SecurityScope kind distinct. |
 | Start HasEffectiveAccess at SCCM_AdminUser | Works for verified authority represented by one record, including a verified local RBAC assignment. Combining several group records still requires another actor-specific result and entry point, or an invented personal SCCM record. Prefer the real acting principal consistently; keep the SCCM record as supporting evidence. |
 | Put Alice's combined result on either contributing group record | Incorrectly gives its other members permissions inherited only through Alice's additional assignments. |
 | Add both AD-actor and SCCM-record entry edges for the same authority | Adds duplicate paths and support work; the existing mapping and assignment evidence can explain the source without a second attack-path entry. |
@@ -614,9 +745,9 @@ flowchart LR
 No implementation or schema changes were made for this research. The native
 kind reuse and SCCM-specific entry relationships are recommendations for review.
 
-### Proposal for review: informational SCCM_SecurityScope nodes
+### Informational SCCM_SecurityScope nodes
 
-**Recommendation, not an approved schema change:** represent each collected
+**Selected design, not an implemented or approved schema change:** represent each collected
 security scope as `SCCM_SecurityScope` in Composition. Production Apps would be a
 named object users can inspect, rather than only an unexplained ID on an
 assignment. Show its native ID and description when collected; identify it by
@@ -630,10 +761,23 @@ These nodes do not themselves reduce attack-path edge counts or prove execution.
 They add collection, schema, documentation, test and supporting-relationship work;
 measure their cost in the selected AdminScope output.
 
-| Alternative | Benefit and reason for the recommendation |
+The owner emphasized seeing remediation points at a glance when opening an
+attack edge's Composition and selected named scope nodes for that purpose.
+Supporting scope relationships must be non-traversable; exact names and their
+layout remain for review. Highlight the specific source grant or scope association that
+can be removed or restricted, rather than imply the shared scope itself must be
+deleted. Keep its role, administrative user and collection boundaries visibly
+paired. Microsoft's
+[role-specific scope configuration](https://learn.microsoft.com/en-us/intune/configmgr/core/servers/deploy/configure/configure-role-based-administration#for-option-associate-assigned-security-roles-with-specific-security-scopes-and-collections)
+describes changing a scope association for a particular role assignment.
+Preserve alternative grants and object-scope matches: removing one association
+may leave the same capability available through another scope or assignment.
+Verify that Composition actually presents this distinction before implementation.
+
+| Alternative | Benefit and reason for the selection |
 |---|---|
-| Retain scope IDs/names only as assignment properties | Sufficient for a correct permission calculation and fewer supporting nodes/edges. Less convenient for inspecting one scope and its related assignments. This remains a valid simpler alternative. |
-| Add informational scope nodes | Recommended for readable Composition and shared scope identity. Retain role-specific assignment evidence; separate links to a role and scope do not establish which pairing grants an action. |
+| Retain scope IDs/names only as assignment properties | Sufficient for a correct permission calculation and fewer supporting nodes/edges. A valid alternative, but not selected because remediation should be visible in Composition. |
+| Add informational scope nodes | Selected for readable Composition and shared scope identity. Retain role-specific assignment evidence; separate links to a role and scope do not establish which pairing grants an action. |
 | Make scope nodes traversable summaries | Rejected: sharing Production Apps does not mean two people hold the same actions. A reader could otherwise follow an editor's outgoing paths and acquire execution the reader cannot perform. Only a fully checked calculated capability may support the attack path. |
 
 Important cases to preserve:
@@ -656,8 +800,8 @@ Microsoft distinguishes roles, collections and scopes and documents the All,
 Default, multiple-scope and non-nesting behavior in
 [role-based administration fundamentals](https://learn.microsoft.com/en-us/intune/configmgr/core/understand/fundamentals-of-role-based-administration).
 Native scope collection fields and required read privileges remain to be verified
-before implementation. Exact supporting relationship kinds and endpoints also
-need review. This proposal does not add a scope kind to the implemented schema,
+before implementation. SCCM_HasAssignment and SCCM_Contains are the selected
+supporting relationships; source verification and schema review remain required. This proposal does not add a scope kind to the implemented schema,
 make a scope relationship traversable, or approve application/deployment nodes.
 
 ### One AdminScope output and one permission calculation
@@ -686,6 +830,23 @@ Keep supporting role, scope, collection and deployment facts in Composition.
 Built-in roles contribute to the same qualified action relationships as custom
 roles. Preserve their names and actual assignments in the supporting evidence,
 without role-named attack shortcuts or a second permission calculation.
+
+**Selected sharing rule:** different actors may share one AdminScope only when
+their complete calculated results match: actions, targets, execution rights,
+timing and material prerequisites within the correct hierarchy. Keep every
+actor's independent source grants and sufficient proofs paired with that actor.
+Identical native assignments are not required, and independently owned grants
+must not merge. Informational outgoing claims must also be correct for every
+actor entering the node. Different complete results use separate AdminScopes;
+sharing only their overlapping subset is deferred. See the
+[worked sharing case](../edges/SCCM_HasEffectiveAccess.md#case-actors-share-an-identical-complete-result).
+When a complete observation establishes changed permissions, recalculate the
+actor's complete result, omit the unsupported entry from this run and reuse a matching result
+or create a separate AdminScope. Other actors retain the original result only
+while independently qualified. Do not change shared capabilities for one actor
+without checking all attached actors. Failed or incomplete reads do not confirm
+revocation. See the [changed-permission case](../edges/SCCM_HasEffectiveAccess.md#case-an-actors-permissions-change-after-sharing).
+Verify reproducible result IDs and current-run output. BloodHound reconciliation is outside collector scope.
 
 ### Why AdminScope-only output was selected
 
@@ -767,8 +928,7 @@ identity compatibility still need schema and route review.
 - **Saved data and upload behavior:** define how incomplete or conflicting reads
   affect each route. Preserve independently supported routes, withhold unsupported
   ones and explain missing evidence. Recompute from saved facts using collection
-  snapshot time. Verify that a later import removes withdrawn access and obsolete
-  summaries; stable IDs alone do not prove old attack paths disappear.
+  snapshot time. Verify that a new collector run omits unsupported access and summaries.
 - **Dependent surfaces and acceptance plan:** identify affected schema copies,
   README/help, architecture sections, queries, panels, fixtures, findings and
   privilege-zone rules. Preserve their classification intent. Specify positive
@@ -792,7 +952,7 @@ For baselines, classic packages and task sequences, use the
 [six selected deployment names](2026-12-08-permission-edge-review.md#selected-names-for-other-deployment-families).
 The earlier generic execution table below preserves the identity/timing cases
 that must still be calculated. It is not a final registration table for those
-names; resolve the status-filter naming and remaining script eligibility before
+names; verify the remaining execution, source-read and evidence checks before
 schema approval.
 Computer remains the destination of the separate site-server route,
 not a destination for application deployment.
@@ -814,7 +974,7 @@ A verified Windows principal enters the calculated result using
 | `SCCM_AdminScope` | `SCCM_ExecuteAsUserOnNextRun` | `SCCM_ClientDevice` |
 | `SCCM_AdminScope` | `SCCM_ExecuteAsUserOnNextRun` | `User` |
 | `SCCM_AdminScope` | `SCCM_ExecuteAsUserOnNextRun` | `SCCM_Collection` |
-| `SCCM_AdminScope` | `SCCM_AssignAllPermissions` | `SCCM_Site` |
+| `SCCM_AdminScope` | `SCCM_AssignFullControl` | `SCCM_Site` |
 
 These are execution categories and the selected delegation action; final
 relationship names and schema definitions still need review.
@@ -826,19 +986,20 @@ site-server execution route.
 
 The calculation retains SYSTEM versus user context and actor-arranged versus
 usable existing-run distinctions. Delegation retains its separate
-prerequisites. A native principal's `SCCM_ModifySecurityRole` relationship to
-`SCCM_SecurityRole` remains informational and non-traversable; do not confuse
-that supporting fact with a calculated execution edge.
+prerequisites. A native principal's `SCCM_ModifyRole` relationship to
+`SCCM_SecurityRole` is traversable to the editable role. Calculated execution
+consequences have separate edges.
 
-Existing provider-computer and database `SCCM_AssignAllPermissions` paths have
+Existing provider-computer and database `SCCM_AssignFullControl` paths have
 independent infrastructure reasons and keep their separately justified sources.
 They are outside this RBAC-source change.
 
 ## Built-in role evidence and calculated action relationships
 
 Derive built-in and custom capabilities through the same complete calculation.
-Use the explicit execution and delegation actions above. Preserve role names,
-paired assignments and removal guidance in Composition through SCCM_IsAssigned.
+Use the explicit execution and delegation actions above. Show the source grant
+in Composition through `SCCM_HasAssignment` and show its role, collections, and
+scopes through `SCCM_Contains`. These links identify which grant to change.
 The owner selected this approach in the
 [role-named attack-path review](2026-12-08-permission-edge-review.md#role-named-attack-paths).
 
@@ -866,7 +1027,7 @@ Administration already held remains distinct:
 
 | Source kind | Relationship kind | Destination kind |
 |---|---|---|
-| SCCM_AdminScope | SCCM_AllPermissions | SCCM_Site |
+| SCCM_AdminScope | SCCM_HasFullControl | SCCM_Site |
 
 The owner selected this site summary for verified unrestricted administrators.
 Omit individual deployment, hijack and other method edges supported only by the
@@ -971,9 +1132,9 @@ of permissions held privately by its individual members.
 
 ## Why role membership stays informational
 
-`SCCM_IsAssigned` remains non-traversable. It records an administrator's role or
-collection assignment. An assignment to a role is different from permission to
-modify that role.
+`SCCM_HasAssignment` and the assignment's `SCCM_Contains` links are informational.
+They show which role an administrator holds and where their grant applies.
+`SCCM_ModifyRole` separately shows who can edit the role's definition.
 
 A shared role node stores the actions its definition permits. Its members can
 have different collection and object-scope boundaries. For example, Alice may
@@ -1021,8 +1182,7 @@ applicable targets and conditions. All holders sharing the complete result is
 one sufficient case. A verified common subset is another, provided additional
 personal access remains separate. Audit every other traversable route into the
 node as well: permission to edit a role definition is not itself permission to
-use its holders' assignments. The agreed `SCCM_ModifySecurityRole` relationship
-remains non-traversable.
+use its holders' assignments. The agreed `SCCM_ModifyRole` relationship ends at the editable role.
 
 For general SCCM assignments, the accepted design keeps raw role membership
 informational and evaluates scoped calculated-access nodes or safe collection
@@ -1138,56 +1298,40 @@ reachable destination under the stated conditions. Collection read or membership
 editing must not inherit deployment powers. Keep SYSTEM and user-context routes,
 and actor-arranged and existing-event routes, distinguishable.
 
-### When a device collection can summarize a traversable path
+### When a device collection can be an action destination
 
-Collection summarization is a valid candidate, not a rejected design. A
-conceptual path is:
+A collection action shows verified authority to act on the collection itself.
+For example, show that Alice can choose application code and arrange deployment
+to Servers. Verify the action and its collection coverage. An assignment to
+Servers or permission to read it supplies only supporting evidence.
 
-```text
-Alice -> [Complete execution capability] -> Servers collection
-      -> [Has member] -> Server1
-```
+To show that the deployment can reach Server1, verify that device's applicable
+target, delivery, execution identity, and trigger. Draw a direct action to the
+device or use [shared device targets](#shared-device-targets) when distinct
+AdminScopes independently qualify for the same action on exactly the same
+devices. Collection membership stays informational in both layouts.
 
-The incoming edge must mean that Alice has the complete execution capability
-over the reachable devices, not merely a collection assignment, Read, or a
-deployment operation without content control. Calculate any required combination
-of Alice's assignments first. Ordinary assignment and inspection relationships
-remain non-traversable. Bob's non-traversable Read relationship to the same
-collection does not allow him to follow its outgoing attack paths.
+For a confirmed empty device collection, retain SCCM_DeployApplication,
+SCCM_DeployBaseline, SCCM_DeployPackage and SCCM_DeployTaskSequence when each
+method's chosen-code control and deployment authority are established. State
+the confirmed empty membership and no current device execution targets in the
+panel. This preserves real deployment authority without inventing a member or
+an execution event. The per-edge documents show selected paths, Composition and
+the considered omission alternative for
+[applications](../edges/SCCM_DeployApplication.md),
+[baselines](../edges/SCCM_DeployBaseline.md),
+[classic packages/programs](../edges/SCCM_DeployPackage.md) and
+[task sequences](../edges/SCCM_DeployTaskSequence.md).
 
-Three checks determine whether this summary is safe:
+Require a successful, complete membership observation; a missing, filtered,
+failed or truncated read cannot establish emptiness. Recalculate coverage when
+members change and verify the membership links in the new snapshot. Empty membership
+supplies no missing permission or HijackDeployed future-run prerequisite.
+The owner approved the related
+[general empty-container authority principle](2026-12-16-general-graph-design-principles.md#preserve-proven-authority-over-a-confirmed-empty-container).
 
-1. The capability must apply to every device reachable through the collection's
-   traversable outgoing paths, under the agreed potential-path assumptions. A
-   usable existing deployment to Server1 alone does not establish next-run
-   execution on Server2 merely because both belong to Servers. A complete route
-   that lets Alice create a suitable deployment for the whole collection may
-   instead justify the summary. Uniform potential capability does not require
-   every computer to be online or execution to have already occurred.
-2. Every traversable way into the collection must justify its shared outgoing
-   paths. Audit existing and proposed incoming paths, not just the new execution
-   edge. An operation that only changes collection membership must not become a
-   way to execute code on all members. Non-traversable evidence edges do not
-   create this problem.
-3. Preserve the execution identity, event and prerequisites. Different incoming
-   execution edges may retain their distinct meanings on the path, but ordinary
-   traversal cannot select different outgoing member subsets based on the
-   incoming edge or its properties. If one actor's route covers only Server1 and
-   another's covers both servers, the same shared collection fan-out cannot
-   safely represent both capabilities.
-
-When these checks pass, collection summarization can avoid repeated
-scope-to-device action edges. When they fail, let the actor's AdminScope reach
-only the verified subset. Choosing collection coverage or individual targets is
-an internal representation decision within the single AdminScope layout.
-
-Current `SCCM_HasMember` relationships are absent from the collector's traversable
-kind list in [`kinds/edges.py`](../../src/openhound_sccm/kinds/edges.py). They do not
-already provide the proposed traversable fan-out. This is a description of the
-current implementation, not a fresh-design constraint. Choose membership and
-execution relationship names and endpoints deliberately, review every reachable
-path, and update schema and documentation together after approval. This note
-changes none of those runtime relationships.
+`SCCM_HasMember` is informational in the selected design and the current
+collector. [Current traversal list](../../src/openhound_sccm/kinds/edges.py)
 
 ### Collection exceptions and concrete failure examples
 
@@ -1201,10 +1345,10 @@ Alice -> SCCM_HasEffectiveAccess -> SCCM_AdminScope
       -> SCCM_HijackDeployedApplication -> Client1
 ```
 
-There is no path from Alice to Client2. Sending Alice through the whole Servers
-collection would invent that capability. If Bob independently has complete
-rights to author and deploy to both clients, Bob may have a whole-collection
-summary. Alice must not reuse Bob's broader calculated result.
+Alice's path ends at Client1. If Bob independently has complete rights to author
+and deploy to both clients, show his verified actions to each client and any
+verified collection-level authority separately. The two actors have different
+device results.
 
 Other failure cases, expressed without relying on old graph behavior:
 
@@ -1227,11 +1371,10 @@ Other failure cases, expressed without relying on old graph behavior:
   content. Bob can supply content. Alice must not borrow Bob's missing action
   through the shared collection or a shared application node.
 
-Reusing ordinary membership can be safe if every traversable incoming route
-establishes full capability and every reachable member qualifies. A dedicated
-execution-membership relationship helps separate facts from capabilities, but
-is not a substitute for those checks: Alice's narrower route would still be
-wrong if it reached the same collection's full execution fan-out.
+The rejected layouts reuse collection links for device reachability. Giving
+those links a new name would still let Alice follow Bob's broader device list.
+The selected design keeps membership informational and shares device lists only
+when every incoming action supports every device on the list.
 
 ### Mermaid counterparts for the collection exception
 
@@ -1253,9 +1396,9 @@ Client2. The red path shows the unsupported consequence, not an emitted path.
 flowchart LR
     Alice["Alice: AD User"] -->|"SCCM_HasEffectiveAccess"| Access["Calculated access: SCCM_AdminScope"]
     Access -->|"Incorrect whole-collection grant"| Servers["Servers: SCCM_Collection"]
-    Servers -->|"SCCM_HasMember"| Client1["Client1: SCCM_ClientDevice"]
-    Servers -->|"SCCM_HasMember: incorrect access"| Client2["Client2: SCCM_ClientDevice"]
-    linkStyle 3 stroke:#c62828,stroke-width:3px
+    Servers -->|"SCCM_HasMember: rejected traversal"| Client1["Client1: SCCM_ClientDevice"]
+    Servers -->|"SCCM_HasMember: rejected traversal"| Client2["Client2: SCCM_ClientDevice"]
+    linkStyle 1,2,3 stroke:#c62828,stroke-width:3px
 ```
 
 More elaborate sharing between partially overlapping capability sets is a later
@@ -1370,7 +1513,7 @@ actors' partial permissions.
 | Considered alternative | Why it was not selected |
 |---|---|
 | Add application, package and deployment nodes to every path. | Could work with a suitable design, but adds node types and longer paths. Ordinary traversal through those objects does not itself enforce all required permissions for the same actor. |
-| Let partial collection rights reach a shared traversable execution fan-out. | Unsafe if those incoming paths are traversable: they would inherit missing authoring/deployment powers. A complete-capability edge into a collection can work after the collection-summary checks above; non-traversable Read or assignment links do not create this problem. |
+| Let collection actions continue through member links. | Different actions may reach different devices in the same collection. Member links stay informational. Direct edges or a separate verified device list carry the device paths. |
 | Restrict every existing-object route to the editor's assigned device collections. | Misses the demonstrated case where editing an object affects a device through its existing deployment, despite the editor having an empty assigned collection. |
 | Leave existing-deployment routes outside this effort. | Leaves demonstrated custom-role exposure unrepresented. The owner included the additional collection and analysis needed for these paths. |
 
@@ -1383,8 +1526,8 @@ scheduled future operation required for every hijack route. Use the
 [current application definitions](2026-12-08-permission-edge-review.md#selected-application-names-and-scheduled-future-execution)
 and [other selected deployment names](2026-12-08-permission-edge-review.md#selected-names-for-other-deployment-families)
 when finalizing examples and schema. Run Scripts has the selected SCCM_RunScript
-and non-traversable SCCM_RunScriptWithApproval names; the status-filter name is
-still pending. The earlier names do not authorize
+and non-traversable SCCM_RunScriptWithApproval names; SCCM_RunStatusFilter is
+selected for site-server execution. The earlier names do not authorize
 parallel generic deployment edges. The
 [coverage review](2026-12-08-permission-edge-review.md#coverage-of-deployment-and-other-execution-methods)
 distinguishes the tested methods from broader surfaces needing investigation.
@@ -1518,7 +1661,7 @@ local escalation or credential recovery has already occurred.
 | Make only SYSTEM execution traversable. | Excludes the potential user-execution paths the owner chose to include under the CanRDP-style convention. |
 | Describe every traversable execution edge as proven full computer control. | Conceals the local escalation assumption on user-context paths and confuses a potential capability with an observed successful compromise. |
 
-## `SCCM_AssignAllPermissions`: administrative delegation
+## `SCCM_AssignFullControl`: administrative delegation
 
 The new permission-based variant means the source can grant unrestricted SCCM
 administration. Verify the sufficient administrative operation and that the
@@ -1539,19 +1682,34 @@ recovered its credentials.
 
 Record which operation establishes the path, which assignments and boundaries
 support it, and whether changing a custom role is a prerequisite. The existing
-`SCCM_AllPermissions` shortcut describes already-held administration rather than
+`SCCM_HasFullControl` shortcut describes already-held administration rather than
 this authority to grant it. Existing database/provider variants retain their own
 explanations and must not receive the ordinary-delegation prerequisite text.
 
 | Considered alternative | Why it was not selected |
 |---|---|
-| Use `SCCM_AllPermissions` for the ability to grant permissions. | Conflates currently held unrestricted authority with an action that can grant it and may require another principal. |
-| Create a second delegation kind for ordinary SCCM administrator sources. | Duplicates the existing `SCCM_AssignAllPermissions` meaning. Source-specific explanations can distinguish ordinary delegation from provider/database control. |
+| Use `SCCM_HasFullControl` for the ability to grant permissions. | Conflates currently held unrestricted authority with an action that can grant it and may require another principal. |
+| Create a second delegation kind for ordinary SCCM administrator sources. | Duplicates the existing `SCCM_AssignFullControl` meaning. Source-specific explanations can distinguish ordinary delegation from provider/database control. |
 | Exclude Add-only authority until another controlled AD identity is proved. | Hides a useful potential delegation path. The owner chose to expose it with that prerequisite explained. |
 | Treat Add as permission to replace the caller's existing SCCM entry. | Contradicts the saved Add/Modify comparison. Add creates another entry; Modify changes an existing permitted entry. |
 | Treat a narrow grant, or broad Read from another role, as unrestricted delegation. | Discards the granting action's tested collection and scope limits. A powerful role name does not remove those limits. |
 
-## `SCCM_ModifySecurityRole`: control of a custom role definition
+## Assignment changes that enable restricted deployment
+
+The owner selected [SCCM_AssignRoleAndDeploy](../edges/SCCM_AssignRoleAndDeploy.md)
+from AdminScope to a qualifying device collection, individual client or verified
+user-targeted User. Native Administrative Users Modify can change an existing
+usable SCCM record; Add can create a new SCCM entry for an existing usable Windows
+identity. Each must establish a permitted existing-role assignment and complete
+chosen-code deployment route through its actual boundaries. The role definition
+is unchanged. Restricted authority does not qualify as AssignFullControl, and
+future acquired grants are not current source facts. See the
+[selected coverage and evidence limits](2026-12-08-permission-edge-review.md#restricted-administrator-assignment-changes-and-execution).
+The [additional assignment consequences](2026-12-08-permission-edge-review.md#restricted-administrator-assignment-changes-and-execution)
+cover verified hijack, script execution, status-filter execution and the
+non-traversable script case with external approval still missing.
+
+## `SCCM_ModifyRole`: control of a custom role definition
 
 The source can edit the destination custom role's allowed operations. This can
 add permissions the editor does not already have; it is not merely authority
@@ -1574,12 +1732,11 @@ make the editor a member. Do not add a role-to-member compromise path merely
 because the definition is editable. Creating a powerful role without assignment
 authority is also insufficient by itself.
 
-The edge is non-traversable. The current security-role nodes have no outgoing
-relationships, so making this incoming edge traversable would not supply a
-continuation to a device or site. Keep it for inspecting the editable role and
-remediating the source of authority. Calculate usable execution and delegation
-outcomes separately. Do not make `SCCM_IsAssigned` traversable or add shared
-role-to-device edges that leak one holder's assignments to another.
+The edge is traversable so pathfinding can find role definitions an actor can
+edit. The role has no outgoing traversable relationships. Review the grants
+that enable the edit when remediating the path. Calculate usable execution and delegation
+outcomes separately. Keep the role definition as the endpoint. An outgoing path
+through the shared role could give one holder access through another holder's grant.
 
 | Considered alternative | Why it was not selected |
 |---|---|
@@ -1588,8 +1745,42 @@ role-to-device edges that leak one holder's assignments to another.
 | Treat changing a role as compromising every account assigned to it. | Changing a permission definition does not supply those accounts' credentials or make the editor a member. |
 | Make ordinary role membership traversable to reuse the role-control path. | Membership and definition modification are different capabilities, and a shared role path can mix holders' boundaries. |
 | Omit the definition-control edge and show only derived execution/delegation. | Could show some consequences, but hides which custom role can be altered and why reviewing that role or removing its modification permission matters. |
-| Make the role-control edge traversable without an onward route. | Reaches only the role, adding no continuation toward execution or delegation. Keep that fact informational and calculate its complete usable consequences, through the selected AdminScope layout. |
 | Treat custom-role Create alone as authority to use or assign it. | The saved tests separated creating a powerful definition from the additional authority needed to assign it. |
+
+The owner is comparing the action-specific consequence representation below
+with a generic, traversable role-change step into a separately calculated
+obtainable AdminScope. See the [complete layout comparison](2026-12-08-permission-edge-review.md#compare-action-specific-consequences-with-one-explicit-role-change-step).
+The owner selected consequence edges with four broader names, not the intermediate
+result node. See the [selected grouping](2026-12-08-permission-edge-review.md#selected-role-modification-consequences).
+SCCM_ModifyRole reaches the editable role definition. Calculated consequences
+use the actor's verified assignment boundaries.
+
+The owner-authorized [focused package lab investigation](../research/2026-12-17-role-modification-deploy-versus-hijack.md)
+demonstrated a role-edit-enabled hijack outside the actor's assigned collection
+while a fresh deployment and collection-boundary expansion were denied. The
+same deployment request succeeded for an actor assigned that collection. Thus,
+adding deployment operations to the role does not by itself subsume every
+hijack target. Preserve that distinction when choosing broader consequence names.
+The owner selected the four broader consequence names linked above; exact source
+checks, fields and schema remain under review.
+
+The owner also selected a [distinct unrestricted role-edit summary](2026-12-08-permission-edge-review.md#selected-summary-for-unrestricted-administration-obtained-through-role-editing)
+from current AdminScope to each verified SCCM_Site. Use it when a permitted edit
+and existing assignments demonstrably yield unrestricted administration. The
+needed collection and security-scope boundaries must already be assigned; the
+summary changes role operations and does not grant additional assignments.
+Refreshing access or saving unchanged assignments may be necessary, but actual
+assignment expansion is a separately verified grant/change. Preserve the edit
+prerequisite; do not use ordinary SCCM_HasFullControl to claim those
+rights are already held. Omit individual role-edit execution edges supported
+solely by that broad proof, retain their complete evidence, and keep independent
+narrow routes. The name remains pending; source, schema and traversal checks
+remain unimplemented. Missing future runs or approvals do not become satisfied
+merely because a broad summary exists.
+
+The owner requested [clearer names for held authority, grants and role edits](2026-12-08-permission-edge-review.md#naming-review-held-administration-grants-and-role-permission-edits).
+The replacement naming set is recommended, not selected; existing named edge
+references and implemented kinds remain unchanged during review.
 
 ### How role modification appears in an execution path
 
@@ -1598,25 +1789,26 @@ Its current operations do not allow her to author and deploy code. If the
 evidence proves she can add the needed operations and use them within the
 actual scope and collection boundaries, show:
 
-`Alice -> SCCM_HasEffectiveAccess -> SCCM_AdminScope -> SCCM_ModifyRoleToExecuteAsSystemOnDemand -> Server1 (SCCM_ClientDevice)`.
+`Alice -> SCCM_HasEffectiveAccess -> SCCM_AdminScope -> SCCM_ModifyRoleAndDeploy -> Server1 (SCCM_ClientDevice)`.
 
-The combined action name remains a proposal for final review, not a registered
-kind. It identifies the required edit and the achievable identity/event. The
+The combined action name is selected design, not a registered kind. It identifies
+the required edit; the route evidence preserves achievable identity and event. The
 AdminScope entry represents Alice's verified current authority; the
 action-specific consequence describes what she can obtain by exercising it.
 Ordinary already-held execution keeps its ordinary action name. Do not add a
 direct principal-target copy or imply that a role edit has already occurred.
 
-Also retain the separate informational relationship:
+Also retain the separate traversable relationship to the editable role:
 
-`Alice (AD User) -> SCCM_ModifySecurityRole -> the editable custom role`.
+`Alice (AD User) -> SCCM_ModifyRole -> the editable custom role`.
 
 The execution edge describes an obtainable capability that requires changing
 the role, not an assertion that its current operation list already grants
 execution. This is a calculated potential path; the collector does not edit the
-role or execute code to establish it. Use the appropriate one of the four
-execution kinds for the achievable Windows identity and execution mechanism;
-do not label every role-editing route SYSTEM or OnDemand by default.
+role or execute code to establish it. Use the appropriate selected Deploy, Hijack, RunScript or RunStatusFilter
+consequence after checking the complete mechanism. Preserve Windows identity
+and timing in the route; do not label every role-editing route SYSTEM or
+OnDemand by default.
 
 For a route requiring a role change, the execution edge's evidence and help
 must identify:
@@ -1639,8 +1831,14 @@ Alice's execution edge.
 In AdminScope output, preserve the prerequisite in the action-labelled route
 or a separately calculated result. Do not attach actors who already hold
 execution and actors who must obtain it through indistinguishable paths.
-Exact combined-action names and properties still need review. The collector
+The four traversable consequence names and separate non-traversable
+SCCM_ModifyRoleAndRunScriptWithApproval are selected; exact properties still need
+review. The collector
 calculates an allowed sequence; it does not edit the role or execute it.
+
+Keep each route whose required evidence remains complete when other provider
+reads fail. Report affected coverage as unknown for routes that depend on
+missing data. See the [incomplete-read rule](2026-12-08-permission-edge-review.md#unknown-conditions-and-accepted-assumptions).
 
 ## Evidence, remediation, and implementation obligations
 
@@ -1748,7 +1946,7 @@ Update these dependent surfaces together when implementation is authorized:
   immediate outgoing access from the record would show misleading empty results.
 - Saved searches, graph fixtures and finding definitions: replace role-named
   shortcuts with qualified actions. Remove assumptions that calculated
-  `SCCM_AllPermissions` starts at SCCM administrator records or direct Windows
+  `SCCM_HasFullControl` starts at SCCM administrator records or direct Windows
   principals; follow the AdminScope entry and action together.
   Final findings remain owned by the separate `bhe-extensions` repository.
 - Privilege-zone rules and tests: review source-type assumptions and preserve
@@ -1766,9 +1964,8 @@ independent database/provider authority are not converted into RBAC scope paths.
 
 For multiple application routes with the same source, destination and action
 kind, verify one edge with separate complete explanations in the actual entity
-panel. Withdrawing one route must preserve the other explanations and their
-supporting evidence; withdrawing the final route must remove the unsupported
-edge on import. A schedule from one application cannot complete another
+panel. If one route loses support, the next run preserves the other explanations
+and their evidence. If the final route loses support, the next output omits the edge. A schedule from one application cannot complete another
 application's route. Different action kinds remain distinct. Preserve the
 selected collection and unrestricted-site summary rules when checking output.
 
@@ -1790,7 +1987,7 @@ restricted object scopes, and authority limited to particular sites. Individual
 method edges supported only by the summarized grant are omitted; independently
 granted restricted routes remain. Remove the broad assignment and recalculate to
 prove which routes survive, including complete group-derived combinations. Check
-that a later import withdraws obsolete summaries. Validate findings and saved
+the summaries in the new independent snapshot. Validate findings and saved
 searches against the site summary rather than interpreting an absent method edge
 as absent authority. Site/collection traversal must not bypass user-execution
 conditions, and retained HijackDeployed evidence still requires an established
@@ -1874,13 +2071,9 @@ These queries support technical review and do not need to be repeated in the mai
 
 ### Draft membership queries
 
-These are hypothetical graph-reading examples, not implemented queries or
-registered schema definitions. `SCCM_AdminScope` is the selected calculated-node
-name; exact properties and schema still need review. `SCCM_HasExecutionTarget`
-is a rejected alternative helper name. Alice, Servers, Client1
-and Client2 are example names. A Cypher `MATCH` can follow informational edges
-too; returning a path does not itself mean BloodHound treats it as traversable.
-Traversability must be specified separately in the reviewed graph schema.
+These are examples for the selected design. Exact properties and schema still
+need review. A Cypher `MATCH` can follow informational edges. The selected
+traversal for each kind determines what BloodHound can use in attack paths.
 
 First, ordinary membership records a fact, not a complete actor capability:
 
@@ -1890,57 +2083,27 @@ MATCH (collection:SCCM_Collection {name: 'Servers'})
 RETURN collection.name, device.name;
 ```
 
-Assume this lists Client1 and Client2. One design would make that member
-relationship traversable and admit only complete attack capabilities into the
-collection:
+To find Alice's verified deployment paths through a shared target list, query
+the separate `SCCM_DeviceTargets` node:
 
 ```cypher
 MATCH path = (actor:User {name: 'Alice'})
       -[:SCCM_HasEffectiveAccess]->(access:SCCM_AdminScope)
-      -[:SCCM_DeployApplication]->(collection:SCCM_Collection {name: 'Servers'})
-      -[:SCCM_HasMember]->(device:SCCM_ClientDevice)
+      -[:SCCM_DeployApplication]->(targets:SCCM_DeviceTargets)
+      -[:SCCM_Targets]->(device:SCCM_ClientDevice)
 RETURN path;
 ```
 
-This is valid only if Alice's complete route covers both devices. It uses fewer
-relationships than preserving raw membership plus a second execution link for
-each member. Every traversable entry must satisfy the same whole-population
-condition; do not let Read, collection editing or fixed-script permission become
-an arbitrary-execution entry. User and Group member destinations also need their
-own capability checks before making a shared membership kind traversable.
-
-The alternative keeps ordinary membership informational and adds a separate
-execution-target relationship:
+For a direct deployment path, query the device action itself:
 
 ```cypher
 MATCH path = (actor:User {name: 'Alice'})
       -[:SCCM_HasEffectiveAccess]->(access:SCCM_AdminScope)
-      -[:SCCM_DeployApplication]->(collection:SCCM_Collection {name: 'Servers'})
-      -[:SCCM_HasExecutionTarget]->(device:SCCM_ClientDevice)
+      -[:SCCM_DeployApplication]->(device:SCCM_ClientDevice)
 RETURN path;
 ```
 
-This distinguishes raw members from validated execution destinations. For
-example, a user collection's Group resource must not automatically become a
-user execution destination, nor should a recipient lacking the agreed client
-evidence acquire a predicted execution path merely through membership. The
-extra relationship type makes that distinction explicit. Its cost is additional
-schema/help and, if raw membership is also retained for the same pairs,
-additional edges and output storage. Include that cost in the comparison.
-
-Both designs still fail if Alice reaches the collection with rights affecting
-only Client1 while its outgoing execution links reach both. This query would
-expose the false Client2 path in that invalid layout:
-
-```cypher
-MATCH falsePath = (actor:User {name: 'Alice'})
-      -[:SCCM_HasEffectiveAccess]->(access:SCCM_AdminScope)
-      -[:SCCM_HijackDeployedApplication]->(collection:SCCM_Collection {name: 'Servers'})
-      -[:SCCM_HasExecutionTarget]->(device:SCCM_ClientDevice {name: 'Client2'})
-RETURN falsePath;
-```
-
-The selected output for that narrower capability avoids the shared collection:
+For a hijack verified on Client1 alone, reach that device directly:
 
 ```cypher
 // AdminScope output: the calculated result reaches only the affected client.

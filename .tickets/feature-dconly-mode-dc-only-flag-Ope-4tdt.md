@@ -8,6 +8,7 @@ type: feature
 priority: 2
 assignee: Mayyhem
 tags: [sccm, collection, opsec]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # DCOnly Mode (--dc-only flag)

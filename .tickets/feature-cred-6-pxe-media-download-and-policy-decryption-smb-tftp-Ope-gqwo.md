@@ -8,6 +8,7 @@ type: feature
 priority: 2
 assignee: Mayyhem
 tags: [sccm, cred-6, smb, pxe, credentials]
+updated: 2026-09-30T20:30:02Z
 ---
 # CRED-6: PXE Media Download and Policy Decryption (SMB/TFTP)
 

@@ -8,6 +8,7 @@ type: feature
 priority: 1
 assignee: Mayyhem
 tags: [sccm, cred-2, http, credentials]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # CRED-2: Machine Account Registration and Policy Decryption (HTTP)

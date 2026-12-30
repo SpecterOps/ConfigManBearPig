@@ -7,6 +7,7 @@ created: 2026-07-30T16:14:36Z
 type: task
 priority: 3
 tags: [cypher, container, graph]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Expose the System Management container's DN as a queryable lowercase distinguishedname property

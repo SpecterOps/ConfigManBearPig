@@ -1,13 +1,14 @@
 ---
 id: Ope-zaja
 status: open
-deps: [Ope-l6fu, Ope-o008]
-links: [ope-d820]
+deps: []
+links: [ope-d820, Ope-l6fu, Ope-o008]
 created: 2026-05-28T13:31:00Z
 type: feature
 priority: 1
 assignee: Mayyhem
 tags: [sccm, http, relay, takeover]
+updated: 2026-12-16T22:26:34Z
 ---
 
 # Relay to Management Point
@@ -26,3 +27,6 @@ This is separate from the existing `SCCM_CoerceAndRelayToAdminService` relations
 
 Agree what the collector should detect and model, which prerequisites can be established from collected evidence, and the graph relationships and verification required. Modelled exposure and actual secret recovery need separate decisions; secret recovery is also deferred from the current effort. No new edge name, graph schema, finding, or implementation design is approved by this note.
 
+
+The owner removed the superseded dependencies from this item on 2026-12-16;
+they remain related items for historical context.

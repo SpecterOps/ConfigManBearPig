@@ -7,6 +7,7 @@ created: 2026-12-16T20:28:06Z
 type: task
 priority: 3
 tags: [sccm, research, execution, coverage]
+updated: 2026-12-16T21:01:13Z
 ---
 
 # Assess remaining SCCM execution surfaces

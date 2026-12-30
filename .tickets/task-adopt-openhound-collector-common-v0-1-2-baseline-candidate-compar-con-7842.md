@@ -2,11 +2,12 @@
 id: con-7842
 status: closed
 deps: []
-links: []
+links: [con-6677, con-907c, con-c542]
 created: 2026-08-01T19:46:24Z
 type: task
 priority: 2
 tags: [testing, integration, cli, compare]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Adopt openhound-collector-common v0.1.2: baseline/candidate compare orientation, regression exit codes, three-way privilege flag

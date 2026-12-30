@@ -1,12 +1,13 @@
 ---
 id: con-6f42
 status: in_progress
-deps: []
+deps: [ope-1f0f, Ope-rhzx, Ope-0t3h, ope-00df, Ope-emhc, con-2ca2, ope-1172]
 links: [ope-1f0f, Ope-rhzx, Ope-0t3h, ope-00df, Ope-emhc, con-2ca2, ope-1172]
 created: 2026-11-10T03:34:13Z
 type: task
 priority: 1
 tags: [sccm, completion, planning, review]
+updated: 2026-12-16T21:58:52Z
 ---
 
 # Complete the agreed SCCM extension scope

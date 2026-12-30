@@ -8,6 +8,7 @@ type: chore
 priority: 2
 assignee: cthompson
 tags: [sccm, refactor, collectors, wmi, adminservice, dry, simplify]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Merge AdminService + WMI collectors into privileged.py; genericize WmiClient

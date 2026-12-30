@@ -7,6 +7,7 @@ created: 2026-10-06T01:06:21Z
 type: bug
 priority: 2
 tags: [powershell, sccm, ldap, acl]
+updated: 2026-10-07T01:23:11Z
 ---
 
 # Fix System Management ACL Full Control filtering in deprecated PowerShell collector

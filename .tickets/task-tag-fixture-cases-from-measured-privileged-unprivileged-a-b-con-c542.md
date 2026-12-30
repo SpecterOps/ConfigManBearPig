@@ -2,11 +2,12 @@
 id: con-c542
 status: open
 deps: []
-links: []
+links: [con-2249, con-3354, con-5e71, con-6198, con-edee]
 created: 2026-07-31T16:31:58Z
 type: task
 priority: 2
 tags: [testing, integration, fixtures, lowpriv]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Tag fixture cases from measured privileged/unprivileged A/B

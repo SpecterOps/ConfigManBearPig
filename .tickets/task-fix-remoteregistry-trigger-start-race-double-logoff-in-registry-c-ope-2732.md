@@ -7,6 +7,7 @@ created: 2026-06-05T17:53:45Z
 type: task
 priority: 1
 tags: [registry, smb, bugfix]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # Fix RemoteRegistry trigger-start race + double-logoff in registry collector

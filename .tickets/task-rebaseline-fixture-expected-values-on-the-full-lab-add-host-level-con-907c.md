@@ -1,12 +1,13 @@
 ---
 id: con-907c
 status: in_progress
-deps: []
-links: []
+deps: [con-3354]
+links: [con-3354, con-be15, con-d061]
 created: 2026-07-31T16:32:02Z
 type: task
 priority: 2
 tags: [testing, integration, fixtures, lab]
+updated: 2026-12-16T22:20:56Z
 ---
 
 # Rebaseline fixture expected values on the full lab + add host-level SEC assertions

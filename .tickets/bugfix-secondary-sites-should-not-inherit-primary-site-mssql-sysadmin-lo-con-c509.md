@@ -1,12 +1,13 @@
 ---
 id: con-c509
 status: closed
-deps: []
-links: []
+deps: [con-be15]
+links: [con-2249, con-5e71, con-be15]
 created: 2026-07-31T18:31:47Z
 type: bug
 priority: 2
 tags: [sccm, mssql, preproc, secondary-site]
+updated: 2026-12-16T22:01:11Z
 ---
 
 # Secondary sites should not inherit primary-site MSSQL sysadmin/login assumptions

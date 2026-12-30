@@ -7,6 +7,7 @@ created: 2026-05-29T14:25:26Z
 type: feature
 priority: 2
 assignee: Mayyhem
+updated: 2026-09-30T20:30:02Z
 ---
 # Add --resolver option for custom DNS nameserver
 

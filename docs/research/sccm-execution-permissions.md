@@ -254,6 +254,17 @@ or reusing an already elevated test account would not establish these boundaries
 Fresh accounts, rejected controls, and independently read markers were used
 instead.
 
+## Focused follow-up: role editing, deployment and hijack
+
+The separately recorded [December 17 role-modification investigation](2026-12-17-role-modification-deploy-versus-hijack.md)
+used fresh accounts with identical editing rights and expanded operation lists.
+An account could hijack an existing package outside its assigned collection but
+could not create a fresh deployment to that collection or widen its own
+assignment; an inside account supplied a working deployment control. Actual
+changed-code SYSTEM markers, native denials, permission-refresh observations and
+independent cleanup are retained in that report. Its cases and checks are
+separate from the original study counts below.
+
 ## Evidence, validation, and cleanup
 
 The retained [results](../../tests/integration/permissions/evidence/results.json)

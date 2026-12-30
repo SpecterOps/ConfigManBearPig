@@ -7,6 +7,7 @@ created: 2026-07-24T14:14:33Z
 type: bug
 priority: 2
 tags: [sccm, clientdevice, preproc]
+updated: 2026-09-30T20:30:02Z
 ---
 
 # SCCM_ClientDevice lastOnlineTime/lastOfflineTime always empty (c_n_ vs cn_ raw column typo)

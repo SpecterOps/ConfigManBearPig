@@ -2,11 +2,12 @@
 id: ope-fbb0
 status: closed
 deps: []
-links: [ope-7da1]
+links: [ope-7da1, ope-b916]
 created: 2026-07-17T15:49:28Z
 type: task
 priority: 2
 tags: [sccm]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Route ALL SCCM collection traffic through --socks-proxy (shared interception)

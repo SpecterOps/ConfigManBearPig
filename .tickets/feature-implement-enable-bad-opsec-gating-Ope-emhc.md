@@ -2,12 +2,13 @@
 id: Ope-emhc
 status: in_progress
 deps: []
-links: []
+links: [ope-e10b, Ope-padv]
 created: 2026-05-28T13:28:55Z
 type: feature
 priority: 1
 assignee: Mayyhem
 tags: [sccm, opsec]
+updated: 2026-12-16T21:59:40Z
 ---
 
 # Implement --enable-bad-opsec Gating
